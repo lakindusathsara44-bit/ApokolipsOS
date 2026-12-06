@@ -53,3 +53,15 @@ The challenge is single-use, expires after five minutes, and is stored only as a
 - The reverse proxy must authenticate the device cookie for API and WebSocket routes. Never use the old shared Basic Auth password as device identity.
 - No anonymous public access until host-agent, storage isolation, resource quotas, rate limits, backup deletion policy, browser tests and security review are complete.
 - The current single-VM systemd units are not multi-tenant. Do not enable them as the multi-user backend.
+
+## Install as a local systemd service
+
+1. Provision PostgreSQL and create a least-privilege database/user.
+2. Apply ../DEVICE-DESKTOPS.sql after reviewing it.
+3. Copy .env.example to /etc/apokolips-control-plane.env. Replace the database password and set APOKOLIPS_ROOT_IMAGE_VERSION to the digest of the verified immutable guest image. The API refuses to start with an unconfigured image value.
+4. Set file ownership to root:apokolips and mode 0640.
+5. Run sudo bash live-preview/control-plane/install.sh from the repository root.
+6. Review the unit and environment file, then start it manually. It listens only on 127.0.0.1:8090.
+7. Keep the existing Nginx Basic Auth protection until the complete multi-tenant rollout gates pass. Do not publish the API or remove the shared gate yet.
+
+The installer installs Python and a virtual environment, copies the API and installs pinned direct dependencies. It does not create the database, provision a VM host, configure TLS, install a host agent, or enable/start the service automatically.
