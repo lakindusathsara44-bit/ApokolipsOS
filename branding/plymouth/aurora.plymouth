@@ -1,6 +1,6 @@
 [Plymouth Theme]
-Name=Aurora
-Description=Aurora OS boot splash
+Name=Apokolips OS
+Description=Apokolips OS boot splash
 ModuleName=script
 
 [script]
