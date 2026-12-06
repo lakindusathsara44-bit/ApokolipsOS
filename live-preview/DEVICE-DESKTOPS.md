@@ -4,10 +4,11 @@
 One persistent desktop per browser profile. No account, email, password, OAuth or cross-device sync. A different browser, private profile, cleared site data or another device receives a different desktop. Websites cannot reliably identify a physical device across browsers; do not use invasive fingerprinting or claim otherwise.
 
 ## Browser identity
-- First visit: create a cryptographically random 256-bit bearer secret.
-- Store only its SHA-256 digest server-side. Never log or persist the raw secret.
-- Set a host-only cookie with Secure, HttpOnly, SameSite=Strict, Path=/ and a bounded lifetime. Never put it in localStorage, URLs or analytics.
-- Rotate the secret after validation and invalidate the previous digest atomically.
+- First visit: the browser creates a cryptographically random profile-scoped bootstrap key (at least 256 bits) and reuses it across tabs for that origin.
+- Send the bootstrap key only as the same-origin `X-Apokolips-Bootstrap-Key` header. Store only its SHA-256 digest server-side; it is an idempotency identifier, not the authentication credential.
+- Derive the cookie bearer token with HMAC-SHA-256 using a server-only secret. Never send that secret to the browser or log either value.
+- Set a host-only cookie with Secure, HttpOnly, SameSite=Strict, Path=/ and a bounded lifetime. JavaScript must never read or store the bearer cookie.
+- The stable bootstrap key makes simultaneous first-visit requests converge on one device record. A different browser profile gets a different random key.
 - Do not use IP address, User-Agent, canvas, fonts or browser fingerprinting as identity.
 - A copied cookie is a bearer credential. Protect against XSS, CSRF and log leakage.
 - Clearing cookies/site data or changing browser profile loses the automatic desktop reference. Without account-based recovery, recovery is unavailable; warn users before they save important work.
