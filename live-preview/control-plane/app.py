@@ -64,15 +64,15 @@ def digest(value: str) -> bytes:
     return hashlib.sha256(value.encode("utf-8")).digest()
 
 
-def get_device(conn: psycopg.Connection, token: str | None):
+def get_device(conn: psycopg.Connection, token: str | None, *, for_update: bool = False):
     if not token or len(token) < 40 or len(token) > 200:
         return None
+    lock_clause = " FOR UPDATE OF d, p" if for_update else ""
     return conn.execute(
         """SELECT d.id AS device_id, p.id AS desktop_id, p.state, p.created_at,
                   p.last_active_at, p.reset_completed_at, p.desktop_version
            FROM browser_devices d JOIN persistent_desktops p ON p.device_id=d.id
-           WHERE d.token_digest=%s AND d.revoked_at IS NULL
-           FOR UPDATE OF d, p""",
+           WHERE d.token_digest=%s AND d.revoked_at IS NULL""" + lock_clause,
         (digest(token),),
     ).fetchone()
 
@@ -125,18 +125,11 @@ def bootstrap(request: Request, response: Response,
                 (digest(existing),),
             ).fetchone()
             if row:
-                # Avoid rotating on every tab load; rotate only after 30 days.
-                if row["token_rotated_at"] > datetime.now(timezone.utc) - timedelta(days=30):
-                    conn.execute("UPDATE browser_devices SET last_seen_at=now() WHERE id=%s", (row["id"],))
-                    set_device_cookie(response, existing)
-                    return {"status": "known-device"}
-                new_token = secrets.token_urlsafe(48)
-                with conn.transaction():
-                    conn.execute(
-                        "UPDATE browser_devices SET token_digest=%s, token_rotated_at=now(), last_seen_at=now() WHERE id=%s",
-                        (digest(new_token), row["id"]),
-                    )
-                set_device_cookie(response, new_token)
+                # Keep the high-entropy device token stable across simultaneous tabs.
+                # Rotating it here can make a parallel request with the old cookie
+                # appear to be a brand-new browser and accidentally create a second desktop.
+                conn.execute("UPDATE browser_devices SET last_seen_at=now() WHERE id=%s", (row["id"],))
+                set_device_cookie(response, existing)
                 return {"status": "known-device"}
 
         token = secrets.token_urlsafe(48)
@@ -175,7 +168,7 @@ def start_desktop(request: Request,
     require_same_origin(request, marker)
     with db().connection() as conn:
         with conn.transaction():
-            row = get_device(conn, request.cookies.get(COOKIE_NAME))
+            row = get_device(conn, request.cookies.get(COOKIE_NAME), for_update=True)
             if not row:
                 raise HTTPException(401, "Browser identity not found")
             state = row["state"]
@@ -202,7 +195,7 @@ def stop_desktop(request: Request,
     require_same_origin(request, marker)
     with db().connection() as conn:
         with conn.transaction():
-            row = get_device(conn, request.cookies.get(COOKIE_NAME))
+            row = get_device(conn, request.cookies.get(COOKIE_NAME), for_update=True)
             if not row:
                 raise HTTPException(401, "Browser identity not found")
             if row["state"] in ("deleting", "reset"):
@@ -227,7 +220,7 @@ def reset_challenge(request: Request,
     challenge = secrets.token_urlsafe(48)
     with db().connection() as conn:
         with conn.transaction():
-            row = get_device(conn, request.cookies.get(COOKIE_NAME))
+            row = get_device(conn, request.cookies.get(COOKIE_NAME), for_update=True)
             if not row:
                 raise HTTPException(401, "Browser identity not found")
             if row["state"] in ("deleting", "reset"):
@@ -238,7 +231,7 @@ def reset_challenge(request: Request,
                 (row["desktop_id"], digest(challenge), row["desktop_version"]),
             )
     return JSONResponse({"challenge": challenge, "expiresInSeconds": CHALLENGE_TTL},
-                        headers={"Cache-Control": "no-store"})
+                        headers={"Cache-Control": "no-store", "Pragma": "no-cache"})
 
 
 @app.post("/api/desktop/reset")
@@ -249,7 +242,7 @@ def reset_desktop(payload: ResetRequest, request: Request,
         raise HTTPException(400, "Confirmation phrase does not match")
     with db().connection() as conn:
         with conn.transaction():
-            row = get_device(conn, request.cookies.get(COOKIE_NAME))
+            row = get_device(conn, request.cookies.get(COOKIE_NAME), for_update=True)
             if not row:
                 raise HTTPException(401, "Browser identity not found")
             challenge = conn.execute(
