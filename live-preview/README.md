@@ -108,6 +108,16 @@ Protect this config from untrusted writes. The HTML page accepts only a same-ori
 - Restrict CPU, RAM, disk growth and session duration. Monitor bandwidth.
 - This sample is a protected single-operator preview, not a multi-tenant public cloud service.
 
+## Device-based persistent desktops (next architecture)
+
+The product decision is one persistent desktop per browser profile, without accounts. Reset requires a clear confirmation and verified server-side deletion. The full security model, lifecycle, API contract and acceptance tests are documented in:
+
+- [Device-scoped desktop architecture](DEVICE-DESKTOPS.md)
+- [Reference PostgreSQL schema](DEVICE-DESKTOPS.sql)
+- [Security rollout gates](SECURITY-ROLLOUT.md)
+
+**Important:** the current host scripts and Nginx configuration still run one protected operator VM. They are not multi-tenant and must not be opened to anonymous visitors. The documents above are the target architecture, not a claim that the control plane or per-device VM provisioning is already implemented. Do not remove Basic Auth or expose the preview publicly until every rollout gate passes.
+
 ## Status
 
 - [x] Architecture and deployment documentation
@@ -123,3 +133,11 @@ Protect this config from untrusted writes. The HTML page accepts only a same-ori
 - [ ] Verify public live endpoint
 
 Do not label this live until the actual ISO has booted on the host and a browser has successfully controlled the desktop.
+
+## Control-plane implementation foundation
+
+A first FastAPI/PostgreSQL control-plane service now exists under [control-plane](control-plane/README.md). It provides browser-token bootstrap, device-owned desktop status, start/stop job enqueueing, and single-use reset challenges. The browser credential is a random Secure/HttpOnly/SameSite=Strict cookie; only its SHA-256 digest is stored in PostgreSQL. Reset requires the exact phrase and enqueues deletion rather than pretending that a browser request deleted a disk.
+
+The API binds to loopback through its systemd unit. Install instructions and environment template are in that directory. The service is not enabled automatically.
+
+**Not implemented yet:** a production host agent/job consumer, per-desktop QEMU launcher, persistent disk creation/mounting, lease-authenticated VNC/WebSocket routing, backup lifecycle, rate limiting at the edge, and end-to-end multi-browser tests. Therefore the API is a control-plane foundation, not a working multi-user cloud OS. Keep the current shared Basic Auth gate and do not enable public anonymous sessions.
