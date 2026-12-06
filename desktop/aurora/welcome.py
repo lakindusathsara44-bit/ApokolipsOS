@@ -73,7 +73,7 @@ class Welcome(Adw.ApplicationWindow):
         return page
 
     def _page_hello(self):
-        return self._status("aurora-logo", _("Welcome to Aurora OS"),
+        return self._status("aurora-logo", _("Welcome to Apokolips OS"),
                             _("A calm, fast desktop built on Debian. "
                               "Let's take a minute to make it yours."))
 
@@ -115,7 +115,7 @@ class Welcome(Adw.ApplicationWindow):
     def _page_done(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.CENTER)
         if is_live() and apps.app_by_id("aurora-installer.desktop"):
-            install = Gtk.Button(label=_("Install Aurora OS…"),
+            install = Gtk.Button(label=_("Install Apokolips OS…"),
                                  css_classes=["suggested-action", "pill"])
             install.connect("clicked", lambda *_: (apps.launch(apps.app_by_id("aurora-installer.desktop")),
                                                    self._finish()))
