@@ -31,3 +31,8 @@ jobs:
         run: make test
       - name: Check live-preview shell syntax
         run: bash -n live-preview/scripts/*.sh
+
+      - name: Check device control-plane Python syntax
+        run: python3 -m py_compile live-preview/control-plane/app.py
+      - name: Check control-plane installer syntax
+        run: bash -n live-preview/control-plane/install.sh
