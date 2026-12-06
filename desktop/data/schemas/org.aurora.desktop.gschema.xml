@@ -2,11 +2,11 @@
 <schemalist gettext-domain="aurora">
   <schema id="org.aurora.desktop" path="/org/aurora/desktop/">
     <key name="wallpaper" type="s">
-      <default>'/usr/share/backgrounds/aurora/aurora-starfall-dawn.png'</default>
+      <default>'/usr/share/backgrounds/aurora/apokolips-core.png'</default>
       <summary>Background image path</summary>
     </key>
     <key name="wallpaper-dynamic" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Dynamic background</summary>
       <description>Use the Aurora landscape that follows the sun: dawn, day, dusk and night, from the series in wallpaper-dynamic-series.</description>
     </key>
