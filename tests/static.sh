@@ -171,6 +171,8 @@ check grep -q 'productName: *"Apokolips OS"' branding/calamares/branding.desc
 check grep -q 'Name=Apokolips OS' branding/plymouth/aurora.plymouth
 check grep -q 'apokolips-os-' Makefile
 check grep -q 'apokolips-os-' build/stages/90-iso.sh
+check grep -Fq 'apokolips-os-$VERSION-amd64.iso' .github/workflows/release-iso.yml
+check grep -Fq 'Apokolips OS $VERSION' .github/workflows/release-iso.yml
 check grep -q 'APOKOLIPS' branding/logo.py
 
 step "Translations"
