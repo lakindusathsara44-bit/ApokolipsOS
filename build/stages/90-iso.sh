@@ -108,9 +108,9 @@ fi
 EOF
 } > "$ISODIR/boot/grub/grub.cfg"
 
-iso="$OUT/aurora-os-$AURORA_VERSION-$ARCH.iso"
+iso="$OUT/apokolips-os-$AURORA_VERSION-$ARCH.iso"
 log "mastering $iso"
-tmp_iso=$(mktemp "$OUT/.aurora-os-$AURORA_VERSION-$ARCH.iso.XXXXXX")
+tmp_iso=$(mktemp "$OUT/.apokolips-os-$AURORA_VERSION-$ARCH.iso.XXXXXX")
 trap 'rm -f "$tmp_iso"' EXIT
 # Keep the old ISO intact until mastering succeeds. pipefail ensures an xorriso
 # failure cannot be mistaken for a successful build with an old output file.
