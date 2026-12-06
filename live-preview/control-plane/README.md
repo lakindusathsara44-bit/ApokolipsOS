@@ -8,6 +8,7 @@ Required environment:
 - DATABASE_URL: PostgreSQL connection string from a secret manager.
 - APOKOLIPS_ALLOWED_ORIGIN: exact HTTPS origin, e.g. https://preview.apokolips.xyz.
 - APOKOLIPS_ROOT_IMAGE_VERSION: immutable verified guest image identifier.
+- APOKOLIPS_DEVICE_KEY_SECRET: stable random secret of at least 256 bits, generated with `openssl rand -hex 32`; never send it to clients or rotate it without a migration plan.
 
 Optional quota environment:
 - DESKTOP_DATA_QUOTA_BYTES (default 10 GiB)
@@ -27,6 +28,8 @@ Apply the reviewed schema in ../DEVICE-DESKTOPS.sql before starting. The API req
 ## Browser calls
 
 Send same-origin requests with credentials included and header X-Apokolips-Request: 1. The browser cookie is host-only, Secure, HttpOnly and SameSite=Strict. JavaScript cannot read it.
+
+Before the first visit, generate a cryptographically random profile key (at least 256 bits) once and persist it in browser-local storage for that origin. Send it as `X-Apokolips-Bootstrap-Key` on every bootstrap request. This key is an idempotency identifier, not the authentication cookie; the server stores only its digest and derives the HttpOnly cookie using the server-only device key secret. Reuse the same key across tabs to avoid duplicate desktops during simultaneous first visits. Never use a fingerprint or reuse the key across browser profiles.
 
 First visit:
 POST /api/device/bootstrap
