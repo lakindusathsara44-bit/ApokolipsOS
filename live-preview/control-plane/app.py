@@ -181,9 +181,9 @@ def start_desktop(request: Request,
             state = row["state"]
             if state in ("deleting", "reset"):
                 raise HTTPException(409, "This desktop has been reset")
-            if state in ("running", "starting"):
+            if state in ("running", "starting", "provisioning"):
                 return {"status": state}
-            if state not in ("stopped", "error", "provisioning"):
+            if state != "stopped":
                 raise HTTPException(409, "Desktop cannot start in its current state")
             conn.execute("UPDATE persistent_desktops SET state='starting', updated_at=now() WHERE id=%s", (row["desktop_id"],))
             conn.execute(
@@ -207,7 +207,7 @@ def stop_desktop(request: Request,
                 raise HTTPException(401, "Browser identity not found")
             if row["state"] in ("deleting", "reset"):
                 raise HTTPException(409, "Desktop is being reset")
-            if row["state"] in ("stopped", "provisioning"):
+            if row["state"] in ("stopped", "provisioning", "error"):
                 return {"status": row["state"]}
             conn.execute("UPDATE persistent_desktops SET state='stopping', updated_at=now() WHERE id=%s", (row["desktop_id"],))
             conn.execute(
