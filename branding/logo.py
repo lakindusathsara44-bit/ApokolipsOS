@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Aurora OS logo and its boot animation, drawn with cairo.
+"""The Apokolips OS logo and its boot animation, drawn with cairo.
 
 The mark is two aurora ribbons forming an arch over a rising sun. The
 animation has an intro (ribbons draw themselves in, sun rises, wordmark fades
@@ -21,11 +21,11 @@ import sys
 
 import cairo
 
-VIOLET = (0.66, 0.44, 1.0)
-ROSE = (1.0, 0.44, 0.57)
-AMBER = (1.0, 0.64, 0.36)
-TEXT = (0.95, 0.93, 0.98)
-BG = (0.05, 0.03, 0.10)
+VIOLET = (0.00, 0.72, 1.0)
+ROSE = (0.04, 0.38, 1.0)
+AMBER = (0.12, 0.88, 1.0)
+TEXT = (0.91, 0.97, 1.0)
+BG = (0.003, 0.006, 0.012)
 
 INTRO_FRAMES = 36
 LOOP_FRAMES = 48
@@ -108,33 +108,77 @@ def _ribbon(ctx, spec, width, progress, alpha, highlight=None):
 
 
 def draw_mark(ctx, size, t_outer=1.0, t_inner=1.0, sun=1.0, glint=None, glow=0.0):
+    """Draw the Apokolips circular A-mark with electric-blue flame ribbons."""
     ctx.save()
     ctx.scale(size / 128.0, size / 128.0)
-    _ribbon(ctx, OUTER, 12, ease_out(t_outer), 1.0, glint)
-    _ribbon(ctx, INNER, 8, ease_out(t_inner), 0.8,
-            None if glint is None else (glint + 0.35) % 1.0)
-    if sun > 0:
-        rise = ease_out(sun)
-        cy = 104 - 12 * rise
-        halo = cairo.RadialGradient(64, cy, 0, 64, cy, 20 + 6 * glow)
-        halo.add_color_stop_rgba(0, *AMBER, 0.55 * rise)
-        halo.add_color_stop_rgba(1, *AMBER, 0.0)
-        ctx.set_source(halo)
-        ctx.arc(64, cy, 26 + 6 * glow, 0, 2 * math.pi)
-        ctx.fill()
-        ctx.set_source_rgba(*AMBER, rise)
-        ctx.arc(64, cy, 6 + glow, 0, 2 * math.pi)
-        ctx.fill()
-    ctx.restore()
 
+    # Near-black circular core with a restrained cyan-blue halo.
+    halo = cairo.RadialGradient(64, 64, 40, 64, 64, 66 + glow * 3)
+    halo.add_color_stop_rgba(0, 0.01, 0.025, 0.045, 1.0)
+    halo.add_color_stop_rgba(0.82, 0.005, 0.012, 0.025, 1.0)
+    halo.add_color_stop_rgba(1, 0.0, 0.55, 1.0, 0.55)
+    ctx.set_source(halo)
+    ctx.arc(64, 64, 59, 0, 2 * math.pi)
+    ctx.fill()
+
+    ring = cairo.LinearGradient(12, 18, 112, 110)
+    ring.add_color_stop_rgb(0, 0.05, 0.82, 1.0)
+    ring.add_color_stop_rgb(0.55, 0.03, 0.36, 1.0)
+    ring.add_color_stop_rgb(1, 0.15, 0.90, 1.0)
+    ctx.set_source(ring)
+    ctx.set_line_width(2.8)
+    ctx.arc(64, 64, 57.5, 0, 2 * math.pi)
+    ctx.stroke()
+
+    # Flames rise around the letter rather than obscuring it.
+    flame_alpha = max(0.0, min(1.0, ease_out(t_outer)))
+    flame = cairo.LinearGradient(30, 96, 96, 25)
+    flame.add_color_stop_rgb(0, 0.02, 0.36, 1.0)
+    flame.add_color_stop_rgb(0.55, 0.0, 0.78, 1.0)
+    flame.add_color_stop_rgb(1, 0.38, 0.96, 1.0)
+    ctx.set_source(flame)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    ctx.set_line_width(5.2)
+    ctx.set_dash([max(1.0, 42 * flame_alpha), 180])
+    for side in (-1, 1):
+        ctx.new_path()
+        ctx.move_to(64 + side * 34, 91)
+        ctx.curve_to(64 + side * 47, 75, 64 + side * 22, 63, 64 + side * 34, 34)
+        ctx.curve_to(64 + side * 11, 48, 64 + side * 25, 64, 64 + side * 17, 83)
+        ctx.stroke()
+    ctx.set_dash([])
+
+    # The central A is dark, edged with electric blue for contrast.
+    ctx.select_font_face('DejaVu Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    ctx.set_font_size(76)
+    ext = ctx.text_extents('A')
+    ctx.move_to(64 - ext.x_advance / 2 - ext.x_bearing, 88)
+    ctx.text_path('A')
+    ctx.set_source_rgba(0.002, 0.006, 0.012, 1.0)
+    ctx.fill_preserve()
+    ctx.set_source_rgba(0.02, 0.66, 1.0, 0.92)
+    ctx.set_line_width(1.5)
+    ctx.stroke()
+
+    # A small flame-shaped glint gives the mark a subtle animated heartbeat.
+    phase = glint if glint is not None else 0.25
+    spark_alpha = max(0.0, min(1.0, ease_out(t_inner))) * (0.72 + 0.28 * math.sin(2 * math.pi * phase))
+    ctx.set_source_rgba(0.12, 0.86, 1.0, spark_alpha)
+    ctx.set_line_width(2.5 + glow * 0.5)
+    ctx.move_to(64, 28)
+    ctx.curve_to(55, 40, 69, 44, 64, 54)
+    ctx.curve_to(78, 42, 69, 36, 64, 28)
+    ctx.stroke()
+    ctx.restore()
 
 def draw_wordmark(ctx, cx, y, size, alpha):
     if alpha <= 0:
         return
     ctx.select_font_face("Inter", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
     ctx.set_font_size(size)
-    text = "aurora"
-    spacing = size * 0.18
+    text = "APOKOLIPS"
+    spacing = size * 0.055
     widths = [ctx.text_extents(c).x_advance for c in text]
     total = sum(widths) + spacing * (len(text) - 1)
     x = cx - total / 2

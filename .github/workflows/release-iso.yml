@@ -51,13 +51,13 @@ jobs:
       - name: Verify release artifacts
         run: |
           cd out
-          sha256sum --check "aurora-os-$VERSION-amd64.iso.sha256"
+          sha256sum --check "apokolips-os-$VERSION-amd64.iso.sha256"
 
       - name: Publish the GitHub release
         shell: bash
         run: |
           tag="v$VERSION"
-          iso="out/aurora-os-$VERSION-amd64.iso"
+          iso="out/apokolips-os-$VERSION-amd64.iso"
           checksum="$iso.sha256"
           notes="$RUNNER_TEMP/release-notes.md"
           assets=("$checksum")
@@ -89,11 +89,11 @@ jobs:
           fi
 
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release edit "$tag" --title "Aurora OS $VERSION" --notes-file "$notes"
+            gh release edit "$tag" --title "Apokolips OS $VERSION" --notes-file "$notes"
           else
             gh release create "$tag" \
               --target "$GITHUB_SHA" \
-              --title "Aurora OS $VERSION" \
+              --title "Apokolips OS $VERSION" \
               --notes-file "$notes"
           fi
           gh release upload "$tag" "${assets[@]}" --clobber

@@ -88,7 +88,7 @@ translations:
 # single pictures in branding/wallpapers/scenes/ as aurora-NAME.png.
 wallpapers: build/wallpapers/.stamp
 
-build/wallpapers/.stamp: $(wildcard $(BRANDING)/wallpapers/*/*.png)
+build/wallpapers/.stamp: $(wildcard $(BRANDING)/wallpapers/*/*.png) $(BRANDING)/render.py $(BRANDING)/logo.py
 	rm -rf build/wallpapers && mkdir -p build/wallpapers
 	for dir in $(BRANDING)/wallpapers/*/; do \
 		series=$$(basename $$dir); \
@@ -100,6 +100,7 @@ build/wallpapers/.stamp: $(wildcard $(BRANDING)/wallpapers/*/*.png)
 	for picture in $(BRANDING)/wallpapers/scenes/*.png; do \
 		cp $$picture build/wallpapers/aurora-$$(basename $$picture); \
 	done
+	$(PYTHON) $(BRANDING)/render.py wallpaper build/wallpapers/apokolips-core.png
 	touch $@
 
 sounds: build/sounds/.stamp

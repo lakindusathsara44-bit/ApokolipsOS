@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Apokolips OS emblem</title>
+  <defs>
+    <linearGradient id="flame" x1="20" y1="104" x2="108" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0758ff"/>
+      <stop offset=".52" stop-color="#00b7ff"/>
+      <stop offset="1" stop-color="#8af4ff"/>
+    </linearGradient>
+    <radialGradient id="core" cx="50%" cy="36%" r="72%">
+      <stop offset="0" stop-color="#0b1824"/>
+      <stop offset="1" stop-color="#020509"/>
+    </radialGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <circle cx="64" cy="64" r="58" fill="url(#core)" stroke="url(#flame)" stroke-width="2.5"/>
+  <g fill="none" stroke="url(#flame)" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+    <path d="M29 91 C19 75 34 63 31 40 C44 51 46 65 42 82" stroke-width="5"/>
+    <path d="M99 91 C109 75 94 63 97 40 C84 51 82 65 86 82" stroke-width="5"/>
+    <path d="M64 25 C54 39 69 44 64 55 C77 44 70 34 64 25" stroke-width="3"/>
+  </g>
+  <path d="M64 34 L39 94 H51 L57 78 H72 L78 94 H90 L64 34 Z" fill="#010408" stroke="#00b7ff" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M61 68 H68 L64.5 57 Z" fill="#00b7ff"/>
+</svg>

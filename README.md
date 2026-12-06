@@ -1,24 +1,33 @@
 <div align="center">
 
-<img src="docs/aurora-boot.png" width="180" alt="Aurora OS boot animation">
+<img src="branding/apokolips-mark.svg" width="156" alt="Apokolips OS emblem">
 
-# Aurora OS
+# Apokolips OS
 
-[![Latest release](https://img.shields.io/github/v/release/padovanl/auroraOS?display_name=release&label=release)](https://github.com/padovanl/auroraOS/releases/latest)
-[![Release downloads](https://img.shields.io/github/downloads/padovanl/auroraOS/latest/total?label=release%20asset%20downloads)](https://github.com/padovanl/auroraOS/releases/latest)
-[![License](https://img.shields.io/github/license/padovanl/auroraOS)](LICENSE)
-[![Release ISO](https://img.shields.io/github/actions/workflow/status/padovanl/auroraOS/release-iso.yml?label=ISO%20build)](https://github.com/padovanl/auroraOS/actions/workflows/release-iso.yml)
+[![License](https://img.shields.io/github/license/lakindusathsara44-bit/ApokolipsOS)](LICENSE)
+[![ISO build](https://img.shields.io/github/actions/workflow/status/lakindusathsara44-bit/ApokolipsOS/release-iso.yml?label=ISO%20build)](https://github.com/lakindusathsara44-bit/ApokolipsOS/actions/workflows/release-iso.yml)
+[![Latest release](https://img.shields.io/github/v/release/lakindusathsara44-bit/ApokolipsOS?display_name=release)](https://github.com/lakindusathsara44-bit/ApokolipsOS/releases)
 
-**A beautiful, developer-ready Linux distribution built on Debian.**
+**Ideas become something real.**
 
-A calm macOS-inspired desktop written from scratch, the tools developers use every day
-preinstalled, and the rock-solid Debian 13 base underneath.
+A Debian 13-based Linux distribution with a custom desktop experience, developer tools,
+a built-in AI assistant, and a carefully designed installer. Apokolips OS is being developed
+from the Aurora OS codebase while building its own identity, defaults, and visual language.
 
-**[Documentation](https://padovanl.github.io/auroraOS/manual/)** ·
-[Website](https://padovanl.github.io/auroraOS/) ·
-[Install guide](https://padovanl.github.io/auroraOS/install.html)
+**[Build guide](#build-it-yourself)** ·
+[Upstream and licensing](docs/UPSTREAM.md) ·
+[Hyper-V notes](HYPERV.md)
 
 </div>
+
+> **Development status:** Apokolips OS is under active rebranding and validation. The current
+> branch is a development foundation, not a release-ready ISO. Build, boot, installer, and
+> VirtualBox tests must pass before a public release.
+>
+> **Upstream lineage:** The technical documentation below includes inherited Aurora OS
+> architecture notes. Internal `aurora` package names and service identifiers are retained
+> where changing them prematurely could break compatibility. See [UPSTREAM.md](docs/UPSTREAM.md)
+> for attribution and GPL-3.0 obligations.
 
 ---
 
@@ -331,10 +340,10 @@ Build it (see [Build it yourself](#build-it-yourself)), or download a release wh
 published. GitHub limits release files to 2 GB, so larger ISOs are published in numbered
 parts: download every `.iso.part-*` file and join them before checking the download:
 ```sh
-cat aurora-os-VERSION-amd64.iso.part-* > aurora-os-VERSION-amd64.iso
+cat apokolips-os-VERSION-amd64.iso.part-* > apokolips-os-VERSION-amd64.iso
 ```
 ```sh
-sha256sum -c aurora-os-VERSION-amd64.iso.sha256
+sha256sum -c apokolips-os-VERSION-amd64.iso.sha256
 ```
 
 ### Try it in a virtual machine (QEMU)
@@ -351,9 +360,9 @@ make run-uefi     # the same with UEFI firmware
 ```
 `build/run-qemu.sh` takes a few options for everything else:
 ```sh
-build/run-qemu.sh --uefi --disk aurora.qcow2 aurora-os-VERSION-amd64.iso   # install on a 40 GB virtual disk
+build/run-qemu.sh --uefi --disk apokolips.qcow2 apokolips-os-VERSION-amd64.iso   # install on a 40 GB virtual disk
 build/run-qemu.sh --uefi --disk aurora.qcow2 ''                        # start the installed system
-build/run-qemu.sh --software aurora-os-VERSION-amd64.iso                   # no 3D, like Hyper-V
+build/run-qemu.sh --software apokolips-os-VERSION-amd64.iso                   # no 3D, like Hyper-V
 ```
 With `--uefi --disk`, the firmware's boot entries are kept in `aurora.qcow2.vars`, as on
 a real PC.
@@ -361,7 +370,7 @@ a real PC.
 **Just the ISO**, with no repository:
 ```sh
 qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp 4 -m 4G \
-  -cdrom aurora-os-VERSION-amd64.iso -boot d \
+  -cdrom apokolips-os-VERSION-amd64.iso -boot d \
   -device virtio-vga-gl -display gtk,gl=on \
   -device intel-hda -device hda-duplex \
   -nic user,model=virtio-net-pci -usb -device usb-tablet
@@ -380,7 +389,7 @@ qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp 4 -m 4G \
 qemu-img create -f qcow2 aurora.qcow2 40G
 # 1. boot the ISO with the disk attached, then run "Install Aurora OS" from the dock
 qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp 4 -m 4G \
-  -cdrom aurora-os-VERSION-amd64.iso -boot d \
+  -cdrom apokolips-os-VERSION-amd64.iso -boot d \
   -drive file=aurora.qcow2,if=virtio \
   -device virtio-vga-gl -display gtk,gl=on -nic user,model=virtio-net-pci -usb -device usb-tablet
 # 2. after the installer finishes, start from the disk (no -cdrom)
@@ -396,7 +405,7 @@ slow, since every frame travels as X11. Serve the screen with SPICE on the serve
 instead, and open it through an SSH tunnel:
 ```sh
 # on the server (inside tmux or screen, so it keeps running)
-build/run-qemu.sh --uefi --disk aurora.qcow2 --spice 5930 aurora-os-VERSION-amd64.iso
+build/run-qemu.sh --uefi --disk aurora.qcow2 --spice 5930 apokolips-os-VERSION-amd64.iso
 # on your computer (Windows: PowerShell or cmd)
 ssh -L 5930:127.0.0.1:5930 user@server
 remote-viewer spice://127.0.0.1:5930    # virt-viewer; on Windows from virt-manager.org
@@ -412,7 +421,7 @@ virtual monitor, without GPU acceleration:
 ```sh
 sudo apt install qemu-system-x86
 qemu-system-x86_64 -machine q35 -accel tcg,thread=multi -cpu max -smp 4 -m 4G \
-  -cdrom aurora-os-VERSION-amd64.iso -boot order=d \
+  -cdrom apokolips-os-VERSION-amd64.iso -boot order=d \
   -vga none -device VGA,xres=1920,yres=1080 -display gtk \
   -nic user,model=virtio-net-pci -usb -device usb-tablet
 ```
@@ -439,7 +448,7 @@ switching the VM to a newer ISO.
 - **Linux, from a terminal** (replace `sdX` with your stick, and check twice, because this
   erases it):
   ```sh
-  sudo dd if=aurora-os-VERSION-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+  sudo dd if=apokolips-os-VERSION-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
   ```
 
 ### 3. Boot from the stick
@@ -630,7 +639,7 @@ both ways, share the clipboard, control music and use the phone as a touchpad.
 ### Build
 ```sh
 git clone https://github.com/padovanl/auroraOS.git && cd auroraOS
-make iso          # → out/aurora-os-<version>-amd64.iso (+ .sha256)
+make iso          # → out/apokolips-os-<version>-amd64.iso (+ .sha256)
 make run          # boot it in a QEMU window (BIOS)
 make run-uefi     # boot it in a QEMU window (UEFI)
 ```
@@ -647,7 +656,7 @@ With a checkout under `/mnt/c`, `work/` lands on DrvFs, which has no Unix owners
 `debootstrap` stops in stage 10 with "Tried to extract package, but tar failed".
 
 ### What happens during a build
-`make iso` builds the `aurora-os-builder` image from `build/Dockerfile`, then runs
+`make iso` builds the `apokolips-os-builder` image from `build/Dockerfile`, then runs
 `build/build-inner.sh` in a privileged container. It executes the stages in
 `build/stages/` in order:
 
@@ -2069,7 +2078,7 @@ screenshots, features, download and the install guide.
   `http://192.168.1.20:4173/`. If the port is taken it moves to the next free one;
   `--port` picks another.
 - Set the repository URL and version once in `docs/assets/site.js` (`REPO`, `VERSION`);
-  download buttons point to `<REPO>/releases/latest/download/aurora-os-<VERSION>-amd64.iso`.
+  download buttons point to `<REPO>/releases/latest/download/apokolips-os-<VERSION>-amd64.iso`.
 - Refresh the screenshots from the real ISO with `make vm-screenshots` (boots it in QEMU
   at 1920×1080 and drives the session through the guest agent), or quickly from the
   headless development session with `make screenshots`.

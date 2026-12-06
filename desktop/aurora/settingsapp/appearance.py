@@ -9,7 +9,7 @@ from aurora.i18n import N_, _
 from aurora.settingsapp.util import Page, combo_row, switch_row
 
 ACCENTS = [
-    ("blue", "#3584e4", N_("Blue")), ("teal", "#2190a4", N_("Teal")),
+    ("blue", "#00b7ff", N_("Blue")), ("teal", "#168cff", N_("Teal")),
     ("green", "#3a944a", N_("Green")), ("yellow", "#c88800", N_("Yellow")),
     ("orange", "#ed5b00", N_("Orange")), ("red", "#e62d42", N_("Red")),
     ("pink", "#d56199", N_("Pink")), ("purple", "#9141ac", N_("Purple")),
@@ -87,7 +87,7 @@ class Appearance(Page):
             # Each style is a whole icon theme; the app icons beside the row
             # are the ones that change, so the choice can be seen being made.
             styles = list(look.ICON_STYLES)
-            labels = {"galaxy": _("Galaxy"), "ribbon": _("Aurora ribbon"),
+            labels = {"galaxy": _("Galaxy"), "ribbon": _("Apokolips flame"),
                       "glass": _("Glass"), "clay": _("Clay"), "bolt": _("Lightning")}
             current_style = aurora.get_string("icon-style")
             icons_row = Adw.ComboRow(

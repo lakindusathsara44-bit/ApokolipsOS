@@ -1,8 +1,8 @@
-// Aurora OS boot splash: the logo draws itself in (intro), then shimmers in
+// Apokolips OS boot splash: the logo draws itself in (intro), then shimmers in
 // a loop until boot finishes. Frames are rendered by branding/logo.py.
 
-Window.SetBackgroundTopColor(0.05, 0.03, 0.10);
-Window.SetBackgroundBottomColor(0.05, 0.03, 0.10);
+Window.SetBackgroundTopColor(0.003, 0.006, 0.012);
+Window.SetBackgroundBottomColor(0.003, 0.006, 0.012);
 
 INTRO_FRAMES = 36;
 LOOP_FRAMES = 48;

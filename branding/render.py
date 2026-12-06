@@ -46,18 +46,18 @@ def _nine_slice(out, prefix, size, r, paint):
 
 
 def _grub_background(path, w=1920, h=1080):
-    """Calm night sky: the aurora only glows along the top, nothing behind the menu."""
+    """Deep-black boot backdrop with restrained cyan and electric-blue light."""
     import random
     surf = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)
     c = cairo.Context(surf)
     base = cairo.LinearGradient(0, 0, 0, h)
-    base.add_color_stop_rgb(0, 0.055, 0.043, 0.098)
-    base.add_color_stop_rgb(1, 0.035, 0.027, 0.063)
+    base.add_color_stop_rgb(0, 0.006, 0.012, 0.022)
+    base.add_color_stop_rgb(1, 0.002, 0.004, 0.009)
     c.set_source(base)
     c.paint()
-    for cx, cy, rad, (r, g, b), a in ((0.18, -0.10, 0.55, (0.33, 0.88, 0.72), 0.20),
-                                     (0.50, -0.18, 0.60, (0.66, 0.44, 1.00), 0.30),
-                                     (0.84, -0.08, 0.50, (1.00, 0.44, 0.57), 0.20)):
+    for cx, cy, rad, (r, g, b), a in ((0.18, -0.10, 0.55, (0.02, 0.42, 1.00), 0.22),
+                                     (0.50, -0.18, 0.60, (0.00, 0.78, 1.00), 0.28),
+                                     (0.84, -0.08, 0.50, (0.08, 0.32, 1.00), 0.22)):
         g_ = cairo.RadialGradient(cx * w, cy * h, 0, cx * w, cy * h, rad * w)
         g_.add_color_stop_rgba(0, r, g, b, a)
         g_.add_color_stop_rgba(1, r, g, b, 0)
@@ -158,17 +158,8 @@ def _grub_icons(out):
         c.arc(12, 12, 6.2, 0, 2 * math.pi)
         c.stroke()
 
-    def aurora(c):  # The installed system: Aurora's arch with its dot
-        c.move_to(4.5, 19.5)
-        c.curve_to(7, 10, 9.5, 4, 12, 4)
-        c.curve_to(14.5, 4, 17, 10, 19.5, 19.5)
-        c.stroke()
-        c.move_to(8.5, 19.5)
-        c.curve_to(10, 13.5, 11, 11, 12, 11)
-        c.curve_to(13, 11, 14, 13.5, 15.5, 19.5)
-        c.stroke()
-        c.arc(12, 17.6, 1.5, 0, 2 * math.pi)
-        c.fill()
+    def aurora(c):  # Keep the upstream GRUB class; draw the Apokolips A-mark.
+        logo.draw_mark(c, 24, glow=0.2)
 
     def windows(c):  # Windows, found by os-prober: four panes
         for x, y in ((3.5, 3.5), (12.8, 3.5), (3.5, 12.8), (12.8, 12.8)):
@@ -197,7 +188,7 @@ def grub(out):
     # The menu sits on a dark, slightly lighter card with a thin border.
     def card(c, size):
         _rounded(c, 0.5, 0.5, size - 1, size - 1, 17.5)
-        c.set_source_rgba(0.10, 0.08, 0.16, 0.82)
+        c.set_source_rgba(0.008, 0.016, 0.028, 0.92)
         c.fill_preserve()
         c.set_source_rgba(1, 1, 1, 0.10)
         c.set_line_width(1)
@@ -208,8 +199,8 @@ def grub(out):
     def pill(c, size):
         _rounded(c, 0, 0, size, size, 12)
         grad = cairo.LinearGradient(0, 0, size, 0)
-        grad.add_color_stop_rgba(0, 0.66, 0.44, 1.0, 0.85)
-        grad.add_color_stop_rgba(1, 1.0, 0.44, 0.57, 0.75)
+        grad.add_color_stop_rgba(0, 0.00, 0.72, 1.0, 0.88)
+        grad.add_color_stop_rgba(1, 0.04, 0.34, 1.0, 0.82)
         c.set_source(grad)
         c.fill()
     _nine_slice(out, "select", 40, 14, pill)
@@ -222,9 +213,71 @@ def grub(out):
 
     box = cairo.ImageSurface(cairo.FORMAT_ARGB32, 8, 8)
     c = cairo.Context(box)
-    c.set_source_rgba(0.08, 0.06, 0.12, 0.92)
+    c.set_source_rgba(0.004, 0.009, 0.016, 0.96)
     c.paint()
     box.write_to_png(os.path.join(out, "terminal_box_c.png"))
+
+
+
+def wallpaper(path, w=1920, h=1080):
+    """Render the default Apokolips desktop wallpaper at build time."""
+    surf = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)
+    c = cairo.Context(surf)
+
+    base = cairo.LinearGradient(0, 0, w, h)
+    base.add_color_stop_rgb(0, 0.002, 0.004, 0.009)
+    base.add_color_stop_rgb(0.52, 0.006, 0.014, 0.026)
+    base.add_color_stop_rgb(1, 0.001, 0.003, 0.008)
+    c.set_source(base)
+    c.paint()
+
+    # Broad, low-contrast blue light gives the black surface depth.
+    for cx, cy, radius, rgb, alpha in (
+        (0.22, 0.58, 0.46, (0.015, 0.18, 0.52), 0.22),
+        (0.78, 0.30, 0.42, (0.00, 0.48, 0.72), 0.18),
+        (0.50, 0.44, 0.30, (0.00, 0.22, 0.42), 0.14),
+    ):
+        glow = cairo.RadialGradient(cx * w, cy * h, 0, cx * w, cy * h, radius * w)
+        glow.add_color_stop_rgba(0, *rgb, alpha)
+        glow.add_color_stop_rgba(1, *rgb, 0)
+        c.set_source(glow)
+        c.paint()
+
+    # Fine diagonal traces and sparse points: atmospheric, not distracting.
+    c.save()
+    c.set_line_width(1)
+    for i in range(-h, w, 86):
+        c.move_to(i, 0)
+        c.line_to(i + h * 0.42, h)
+    c.set_source_rgba(0.18, 0.58, 0.88, 0.035)
+    c.stroke()
+    for i in range(90):
+        x = (i * 197 + 83) % w
+        y = (i * 131 + 47) % h
+        c.set_source_rgba(0.30, 0.78, 1.0, 0.10 + (i % 4) * 0.025)
+        c.arc(x, y, 0.7 + (i % 3) * 0.35, 0, 2 * math.pi)
+        c.fill()
+    c.restore()
+
+    # A soft circular halo anchors the emblem without making the wallpaper busy.
+    c.set_source_rgba(0.00, 0.45, 0.82, 0.10)
+    c.arc(w / 2, h * 0.43, 260, 0, 2 * math.pi)
+    c.fill()
+    c.save()
+    c.translate((w - 320) / 2, h * 0.20)
+    logo.draw_mark(c, 320, glow=0.9)
+    c.restore()
+
+    logo.draw_wordmark(c, w / 2, h * 0.68, 46, 1.0)
+    c.select_font_face("Inter", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    c.set_font_size(20)
+    tagline = "IDEAS BECOME SOMETHING REAL"
+    ext = c.text_extents(tagline)
+    c.set_source_rgba(0.46, 0.78, 0.92, 0.82)
+    c.move_to(w / 2 - ext.x_advance / 2, h * 0.735)
+    c.show_text(tagline)
+
+    surf.write_to_png(path)
 
 
 def installer_marks(out, size=22):
@@ -273,6 +326,11 @@ def installer_marks(out, size=22):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "wallpaper":
+        if len(sys.argv) < 3:
+            sys.exit("Usage: render.py wallpaper OUTPUT.png")
+        wallpaper(sys.argv[2])
+        return
     out = sys.argv[1] if len(sys.argv) > 1 else "build"
     plymouth(os.path.join(out, "plymouth"))
     grub(os.path.join(out, "grub"))

@@ -121,7 +121,7 @@ class Greeter(Adw.ApplicationWindow):
                             css_classes=["greeter-card"])
         card = self.card
         card.set_size_request(380, -1)
-        card.append(Gtk.Label(label=_("Welcome to Aurora OS"),
+        card.append(Gtk.Label(label=_("Welcome to Apokolips OS"),
                               css_classes=["title-3"], halign=Gtk.Align.CENTER))
         self.avatar = Adw.Avatar(size=96, show_initials=True)
         card.append(self.avatar)
