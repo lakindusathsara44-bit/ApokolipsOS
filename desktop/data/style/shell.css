@@ -29,7 +29,7 @@ window.aurora-layer {
 /* ---- Panel (menu bar) ---- */
 
 .aurora-panel .panel-bar {
-  background-color: rgba(20, 16, 30, 0.78);
+  background-color: rgba(3, 5, 9, 0.78);
   padding: 0 8px;
   font-size: 10pt;
   font-weight: 500;
@@ -257,7 +257,7 @@ button.aurora-menu-power-item:hover .aurora-menu-round-icon { background-color: 
   border-radius: 22px;
   padding: 12px 14px;
   border: 1px solid alpha(currentColor, 0.08);
-  background-image: linear-gradient(120deg, alpha(@accent_bg_color, 0.38), alpha(#ff6f91, 0.14));
+  background-image: linear-gradient(120deg, alpha(@accent_bg_color, 0.38), alpha(#168cff, 0.14));
 }
 
 .qs-footer { padding: 2px 4px 0; }
@@ -783,7 +783,7 @@ button.widget-remove:hover { background-color: @aurora_rose; }
 
 .widget-gallery {
   padding: 16px 20px 18px; border-radius: 26px;
-  background-image: linear-gradient(170deg, rgba(40, 32, 60, 0.96), rgba(20, 16, 30, 0.96));
+  background-image: linear-gradient(170deg, rgba(7, 13, 22, 0.96), rgba(3, 5, 9, 0.96));
   color: #f4f0fb;
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px rgba(255, 255, 255, 0.08);
@@ -824,7 +824,7 @@ button.widget-remove:hover { background-color: @aurora_rose; }
 .section-productivity .widget-gallery-dot { background-color: #fbbf24; }
 .section-system .widget-gallery-dot { background-color: #4fd1c5; }
 .section-developers .widget-gallery-dot { background-color: #60a5fa; }
-.section-gamers .widget-gallery-dot { background-color: #ff6f91; }
+.section-gamers .widget-gallery-dot { background-color: #168cff; }
 .widget-gallery scrollbar { background: transparent; }
 
 /* To Do, Countdown and friends */
