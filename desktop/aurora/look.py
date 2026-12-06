@@ -44,7 +44,7 @@ def _write_gtk_css(version, imports, rules=""):
 
 
 ACCENT_HEX = {
-    "blue": "#3584e4", "teal": "#2190a4", "green": "#3a944a", "yellow": "#c88800",
+    "blue": "#00b7ff", "teal": "#168cff", "green": "#3a944a", "yellow": "#c88800",
     "orange": "#ed5b00", "red": "#e62d42", "pink": "#d56199", "purple": "#9141ac",
     "slate": "#6f8396",
 }
@@ -59,7 +59,7 @@ def accent_hex():
         found = accent.current()
         if found:
             return found
-    name = iface.get_string("accent-color") if iface is not None else "purple"
+    name = iface.get_string("accent-color") if iface is not None else "blue"
     return ACCENT_HEX.get(name, ACCENT_HEX["purple"])
 
 
