@@ -29,3 +29,5 @@ jobs:
           fetch-depth: 0
       - name: Run project test suite
         run: make test
+      - name: Check live-preview shell syntax
+        run: bash -n live-preview/scripts/*.sh
