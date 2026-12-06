@@ -71,7 +71,7 @@ class About(Page):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
                       margin_top=12, margin_bottom=12)
         box.append(Gtk.Image(icon_name="aurora-logo", pixel_size=128))
-        box.append(Gtk.Label(label=rel.get("NAME", "Aurora OS"), css_classes=["title-1"]))
+        box.append(Gtk.Label(label=rel.get("NAME", "Apokolips OS"), css_classes=["title-1"]))
         box.append(Gtk.Label(label=rel.get("VERSION", VERSION), css_classes=["dim-label"]))
         header.add(box)
 
@@ -89,7 +89,7 @@ class About(Page):
         for title, value in (
             (_("Operating system"), rel.get("PRETTY_NAME", "Aurora OS")),
             (_("Based on"), f"Debian {debian}" if debian else "Debian"),
-            (_("Desktop"), f"Aurora Shell {VERSION} ({os.environ.get('AURORA_COMPOSITOR', 'Wayland')})"),
+            (_("Desktop"), f"Apokolips Desktop {VERSION} ({os.environ.get('AURORA_COMPOSITOR', 'Wayland')})"),
             (_("Windowing system"), "Wayland" if os.environ.get("WAYLAND_DISPLAY") else "X11"),
             (_("Kernel"), f"Linux {platform.release()}"),
         ):
