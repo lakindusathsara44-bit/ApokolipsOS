@@ -218,6 +218,68 @@ def grub(out):
     box.write_to_png(os.path.join(out, "terminal_box_c.png"))
 
 
+
+def wallpaper(path, w=1920, h=1080):
+    """Render the default Apokolips desktop wallpaper at build time."""
+    surf = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)
+    c = cairo.Context(surf)
+
+    base = cairo.LinearGradient(0, 0, w, h)
+    base.add_color_stop_rgb(0, 0.002, 0.004, 0.009)
+    base.add_color_stop_rgb(0.52, 0.006, 0.014, 0.026)
+    base.add_color_stop_rgb(1, 0.001, 0.003, 0.008)
+    c.set_source(base)
+    c.paint()
+
+    # Broad, low-contrast blue light gives the black surface depth.
+    for cx, cy, radius, rgb, alpha in (
+        (0.22, 0.58, 0.46, (0.015, 0.18, 0.52), 0.22),
+        (0.78, 0.30, 0.42, (0.00, 0.48, 0.72), 0.18),
+        (0.50, 0.44, 0.30, (0.00, 0.22, 0.42), 0.14),
+    ):
+        glow = cairo.RadialGradient(cx * w, cy * h, 0, cx * w, cy * h, radius * w)
+        glow.add_color_stop_rgba(0, *rgb, alpha)
+        glow.add_color_stop_rgba(1, *rgb, 0)
+        c.set_source(glow)
+        c.paint()
+
+    # Fine diagonal traces and sparse points: atmospheric, not distracting.
+    c.save()
+    c.set_line_width(1)
+    for i in range(-h, w, 86):
+        c.move_to(i, 0)
+        c.line_to(i + h * 0.42, h)
+    c.set_source_rgba(0.18, 0.58, 0.88, 0.035)
+    c.stroke()
+    for i in range(90):
+        x = (i * 197 + 83) % w
+        y = (i * 131 + 47) % h
+        c.set_source_rgba(0.30, 0.78, 1.0, 0.10 + (i % 4) * 0.025)
+        c.arc(x, y, 0.7 + (i % 3) * 0.35, 0, 2 * math.pi)
+        c.fill()
+    c.restore()
+
+    # A soft circular halo anchors the emblem without making the wallpaper busy.
+    c.set_source_rgba(0.00, 0.45, 0.82, 0.10)
+    c.arc(w / 2, h * 0.43, 260, 0, 2 * math.pi)
+    c.fill()
+    c.save()
+    c.translate((w - 320) / 2, h * 0.20)
+    logo.draw_mark(c, 320, glow=0.9)
+    c.restore()
+
+    logo.draw_wordmark(c, w / 2, h * 0.68, 46, 1.0)
+    c.select_font_face("Inter", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    c.set_font_size(20)
+    tagline = "IDEAS BECOME SOMETHING REAL"
+    ext = c.text_extents(tagline)
+    c.set_source_rgba(0.46, 0.78, 0.92, 0.82)
+    c.move_to(w / 2 - ext.x_advance / 2, h * 0.735)
+    c.show_text(tagline)
+
+    surf.write_to_png(path)
+
+
 def installer_marks(out, size=22):
     """The installer's checkbox tick, radio dot, "mixed" dash and combo box
     arrow as PNGs: Qt
@@ -264,6 +326,11 @@ def installer_marks(out, size=22):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "wallpaper":
+        if len(sys.argv) < 3:
+            sys.exit("Usage: render.py wallpaper OUTPUT.png")
+        wallpaper(sys.argv[2])
+        return
     out = sys.argv[1] if len(sys.argv) > 1 else "build"
     plymouth(os.path.join(out, "plymouth"))
     grub(os.path.join(out, "grub"))
