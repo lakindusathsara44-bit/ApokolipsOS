@@ -1,24 +1,33 @@
 <div align="center">
 
-<img src="docs/aurora-boot.png" width="180" alt="Aurora OS boot animation">
+<img src="branding/apokolips-mark.svg" width="156" alt="Apokolips OS emblem">
 
-# Aurora OS
+# Apokolips OS
 
-[![Latest release](https://img.shields.io/github/v/release/padovanl/auroraOS?display_name=release&label=release)](https://github.com/padovanl/auroraOS/releases/latest)
-[![Release downloads](https://img.shields.io/github/downloads/padovanl/auroraOS/latest/total?label=release%20asset%20downloads)](https://github.com/padovanl/auroraOS/releases/latest)
-[![License](https://img.shields.io/github/license/padovanl/auroraOS)](LICENSE)
-[![Release ISO](https://img.shields.io/github/actions/workflow/status/padovanl/auroraOS/release-iso.yml?label=ISO%20build)](https://github.com/padovanl/auroraOS/actions/workflows/release-iso.yml)
+[![License](https://img.shields.io/github/license/lakindusathsara44-bit/ApokolipsOS)](LICENSE)
+[![ISO build](https://img.shields.io/github/actions/workflow/status/lakindusathsara44-bit/ApokolipsOS/release-iso.yml?label=ISO%20build)](https://github.com/lakindusathsara44-bit/ApokolipsOS/actions/workflows/release-iso.yml)
+[![Latest release](https://img.shields.io/github/v/release/lakindusathsara44-bit/ApokolipsOS?display_name=release)](https://github.com/lakindusathsara44-bit/ApokolipsOS/releases)
 
-**A beautiful, developer-ready Linux distribution built on Debian.**
+**Ideas become something real.**
 
-A calm macOS-inspired desktop written from scratch, the tools developers use every day
-preinstalled, and the rock-solid Debian 13 base underneath.
+A Debian 13-based Linux distribution with a custom desktop experience, developer tools,
+a built-in AI assistant, and a carefully designed installer. Apokolips OS is being developed
+from the Aurora OS codebase while building its own identity, defaults, and visual language.
 
-**[Documentation](https://padovanl.github.io/auroraOS/manual/)** ·
-[Website](https://padovanl.github.io/auroraOS/) ·
-[Install guide](https://padovanl.github.io/auroraOS/install.html)
+**[Build guide](#build-it-yourself)** ·
+[Upstream and licensing](docs/UPSTREAM.md) ·
+[Hyper-V notes](HYPERV.md)
 
 </div>
+
+> **Development status:** Apokolips OS is under active rebranding and validation. The current
+> branch is a development foundation, not a release-ready ISO. Build, boot, installer, and
+> VirtualBox tests must pass before a public release.
+>
+> **Upstream lineage:** The technical documentation below includes inherited Aurora OS
+> architecture notes. Internal `aurora` package names and service identifiers are retained
+> where changing them prematurely could break compatibility. See [UPSTREAM.md](docs/UPSTREAM.md)
+> for attribution and GPL-3.0 obligations.
 
 ---
 
