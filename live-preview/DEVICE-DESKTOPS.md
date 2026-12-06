@@ -5,7 +5,7 @@ One persistent desktop per browser profile. No account, email, password, OAuth o
 
 ## Browser identity
 - First visit: the browser creates a cryptographically random profile-scoped bootstrap key (at least 256 bits) and reuses it across tabs for that origin.
-- Send the bootstrap key only as the same-origin `X-Apokolips-Bootstrap-Key` header. Store only its SHA-256 digest server-side; it is an idempotency identifier, not the authentication credential.
+- Send the bootstrap key only as the same-origin `X-Apokolips-Bootstrap-Key` header. Store only its SHA-256 digest server-side; it is a sensitive bearer recovery credential: anyone who obtains it can claim that browser profile's desktop.
 - Derive the cookie bearer token with HMAC-SHA-256 using a server-only secret. Never send that secret to the browser or log either value.
 - Set a host-only cookie with Secure, HttpOnly, SameSite=Strict, Path=/ and a bounded lifetime. JavaScript must never read or store the bearer cookie.
 - The stable bootstrap key makes simultaneous first-visit requests converge on one device record. A different browser profile gets a different random key.
