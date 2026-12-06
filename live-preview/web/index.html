@@ -1,51 +1,35 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#05080d">
-  <meta name="description" content="Boot and explore the real Apokolips OS desktop in your browser.">
-  <title>Apokolips OS — Live Preview</title>
-  <style>
-    :root{color-scheme:dark;font-family:Inter,system-ui,Segoe UI,sans-serif;background:#05080d;color:#eef7ff}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#09243a 0,transparent 48%),#05080d}
-    header{height:66px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #153247;background:#05080ddd}
-    .brand{font-weight:750;letter-spacing:.12em}.brand span{color:#20cfff}.status{font-size:12px;color:#9fb6c7}
-    main{max-width:1440px;margin:auto;padding:24px}.intro{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}
-    h1{font-size:clamp(24px,4vw,38px);margin:0 0 7px}.muted{color:#9bb0c1;font-size:14px;margin:0}
-    .screen{background:#000;border:1px solid #16415a;border-radius:16px;overflow:hidden;box-shadow:0 18px 70px #0009}
-    .screenbar{height:42px;background:#0b1722;border-bottom:1px solid #17374b;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:12px;color:#a8c4d6}
-    iframe{display:block;width:100%;height:min(72vh,820px);min-height:420px;border:0;background:#020408}
-    .notice{margin-top:16px;padding:14px 16px;border:1px solid #24475b;border-radius:12px;background:#08131d;color:#b9cbd8;font-size:13px;line-height:1.6}
-    .actions{display:flex;gap:10px;flex-wrap:wrap}a{color:#58d8ff;text-decoration:none}a:hover{text-decoration:underline}
-    @media(max-width:650px){header{padding:0 14px}main{padding:16px}.intro{align-items:start;flex-direction:column}iframe{height:65vh;min-height:360px}}
-  </style>
-</head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05080d">
+<meta name="description" content="Boot and explore the real Apokolips OS desktop in your browser."><title>Apokolips OS — Live Preview</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Segoe UI,sans-serif;background:#05080d;color:#eef7ff}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#09243a 0,transparent 48%),#05080d}
+header{height:66px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #153247;background:#05080ddd}
+.brand{font-weight:750;letter-spacing:.12em}.brand span{color:#20cfff}.status{font-size:12px;color:#9fb6c7}
+main{max-width:1440px;margin:auto;padding:24px}.intro{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}
+h1{font-size:clamp(24px,4vw,38px);margin:0 0 7px}.muted{color:#9bb0c1;font-size:14px;margin:0}
+.screen{background:#000;border:1px solid #16415a;border-radius:16px;overflow:hidden;box-shadow:0 18px 70px #0009}
+.screenbar{height:42px;background:#0b1722;border-bottom:1px solid #17374b;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:12px;color:#a8c4d6}
+iframe{display:block;width:100%;height:min(76vh,900px);min-height:420px;border:0;background:#020408}
+.notice{margin-top:16px;padding:14px 16px;border:1px solid #24475b;border-radius:12px;background:#08131d;color:#b9cbd8;font-size:13px;line-height:1.6}
+a{color:#58d8ff;text-decoration:none}a:hover{text-decoration:underline}
+@media(max-width:650px){header{padding:0 14px}main{padding:16px}.intro{align-items:start;flex-direction:column}iframe{height:68vh;min-height:360px}}
+</style></head>
 <body>
-  <header><div class="brand">APOKOLIPS<span> OS</span></div><div class="status">LIVE DESKTOP PREVIEW</div></header>
-  <main>
-    <section class="intro">
-      <div><h1>Experience Apokolips OS</h1><p class="muted">A real operating system session, streamed to your browser.</p></div>
-      <div class="actions"><a href="https://github.com/lakindusathsara44-bit/ApokolipsOS">Source repository ↗</a></div>
-    </section>
-    <section class="screen" aria-label="Remote Apokolips OS desktop">
-      <div class="screenbar"><span>APOKOLIPS OS · REMOTE SESSION</span><span id="connection">Waiting for server configuration</span></div>
-      <iframe id="desktop" title="Apokolips OS remote desktop" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
-    </section>
-    <p class="notice" id="notice">The browser client is ready, but no public VM endpoint is configured yet. Once the x86_64 host, QEMU/KVM, noVNC, HTTPS and access control are deployed, this frame will connect to the real Apokolips OS desktop. This page is not a simulated desktop.</p>
-  </main>
-  <script>
-    // Configure this page by serving /live-preview-config.json from the protected host.
-    // Example: {"novncUrl":"/novnc/vnc.html?autoconnect=true&resize=scale"}
-    fetch("/live-preview-config.json", {cache:"no-store"})
-      .then(r => { if (!r.ok) throw new Error("not configured"); return r.json(); })
-      .then(config => {
-        if (typeof config.novncUrl !== "string" || !config.novncUrl.startsWith("/")) throw new Error("invalid same-origin noVNC path");
-        document.getElementById("desktop").src = config.novncUrl;
-        document.getElementById("connection").textContent = "Connecting";
-        document.getElementById("notice").textContent = "Connecting to the remote Apokolips OS session. Sign-in and session access are controlled by the server.";
-      })
-      .catch(() => {});
-  </script>
-</body>
-</html>
+<header><div class="brand">APOKOLIPS<span> OS</span></div><div class="status" id="connection" role="status">SERVER NOT CONFIGURED</div></header>
+<main><section class="intro"><div><h1>Experience Apokolips OS</h1><p class="muted">A real operating system session, streamed to your browser.</p></div><a href="https://github.com/lakindusathsara44-bit/ApokolipsOS">Source repository ↗</a></section>
+<section class="screen" aria-label="Remote Apokolips OS desktop"><div class="screenbar"><span>APOKOLIPS OS · REMOTE SESSION</span><span>Authenticated remote desktop</span></div><iframe id="desktop" title="Apokolips OS remote desktop" allow="clipboard-read; clipboard-write; fullscreen"></iframe></section>
+<p class="notice" id="notice">The HTML client is ready, but no live VM endpoint is configured. It will connect to the real ISO-booted desktop only after the protected x86_64 KVM host is deployed. This is not a simulated desktop.</p></main>
+<script>
+(() => {
+ const status=document.getElementById("connection"),notice=document.getElementById("notice"),frame=document.getElementById("desktop");
+ fetch("/live-preview-config.json",{cache:"no-store",credentials:"same-origin"})
+ .then(r=>{if(!r.ok)throw new Error("not configured");return r.json()})
+ .then(c=>{
+  if(typeof c.novncUrl!=="string"||!c.novncUrl.startsWith("/novnc/vnc.html?")||c.novncUrl.includes("://"))throw new Error("invalid same-origin URL");
+  frame.src=c.novncUrl;status.textContent="CONNECTING";notice.textContent="Connecting to the protected remote Apokolips OS session.";
+ }).catch(()=>{status.textContent="SERVER NOT CONFIGURED"});
+})();
+</script></body></html>
