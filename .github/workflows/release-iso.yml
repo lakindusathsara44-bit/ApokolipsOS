@@ -57,7 +57,7 @@ jobs:
         shell: bash
         run: |
           tag="v$VERSION"
-          iso="out/aurora-os-$VERSION-amd64.iso"
+          iso="out/apokolips-os-$VERSION-amd64.iso"
           checksum="$iso.sha256"
           notes="$RUNNER_TEMP/release-notes.md"
           assets=("$checksum")
@@ -93,7 +93,7 @@ jobs:
           else
             gh release create "$tag" \
               --target "$GITHUB_SHA" \
-              --title "Aurora OS $VERSION" \
+              --title "Apokolips OS $VERSION" \
               --notes-file "$notes"
           fi
           gh release upload "$tag" "${assets[@]}" --clobber
