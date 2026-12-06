@@ -46,18 +46,18 @@ def _nine_slice(out, prefix, size, r, paint):
 
 
 def _grub_background(path, w=1920, h=1080):
-    """Calm night sky: the aurora only glows along the top, nothing behind the menu."""
+    """Deep-black boot backdrop with restrained cyan and electric-blue light."""
     import random
     surf = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)
     c = cairo.Context(surf)
     base = cairo.LinearGradient(0, 0, 0, h)
-    base.add_color_stop_rgb(0, 0.055, 0.043, 0.098)
-    base.add_color_stop_rgb(1, 0.035, 0.027, 0.063)
+    base.add_color_stop_rgb(0, 0.006, 0.012, 0.022)
+    base.add_color_stop_rgb(1, 0.002, 0.004, 0.009)
     c.set_source(base)
     c.paint()
-    for cx, cy, rad, (r, g, b), a in ((0.18, -0.10, 0.55, (0.33, 0.88, 0.72), 0.20),
-                                     (0.50, -0.18, 0.60, (0.66, 0.44, 1.00), 0.30),
-                                     (0.84, -0.08, 0.50, (1.00, 0.44, 0.57), 0.20)):
+    for cx, cy, rad, (r, g, b), a in ((0.18, -0.10, 0.55, (0.02, 0.42, 1.00), 0.22),
+                                     (0.50, -0.18, 0.60, (0.00, 0.78, 1.00), 0.28),
+                                     (0.84, -0.08, 0.50, (0.08, 0.32, 1.00), 0.22)):
         g_ = cairo.RadialGradient(cx * w, cy * h, 0, cx * w, cy * h, rad * w)
         g_.add_color_stop_rgba(0, r, g, b, a)
         g_.add_color_stop_rgba(1, r, g, b, 0)
@@ -158,17 +158,8 @@ def _grub_icons(out):
         c.arc(12, 12, 6.2, 0, 2 * math.pi)
         c.stroke()
 
-    def aurora(c):  # The installed system: Aurora's arch with its dot
-        c.move_to(4.5, 19.5)
-        c.curve_to(7, 10, 9.5, 4, 12, 4)
-        c.curve_to(14.5, 4, 17, 10, 19.5, 19.5)
-        c.stroke()
-        c.move_to(8.5, 19.5)
-        c.curve_to(10, 13.5, 11, 11, 12, 11)
-        c.curve_to(13, 11, 14, 13.5, 15.5, 19.5)
-        c.stroke()
-        c.arc(12, 17.6, 1.5, 0, 2 * math.pi)
-        c.fill()
+    def aurora(c):  # Keep the upstream GRUB class; draw the Apokolips A-mark.
+        logo.draw_mark(c, 24, glow=0.2)
 
     def windows(c):  # Windows, found by os-prober: four panes
         for x, y in ((3.5, 3.5), (12.8, 3.5), (3.5, 12.8), (12.8, 12.8)):
@@ -197,7 +188,7 @@ def grub(out):
     # The menu sits on a dark, slightly lighter card with a thin border.
     def card(c, size):
         _rounded(c, 0.5, 0.5, size - 1, size - 1, 17.5)
-        c.set_source_rgba(0.10, 0.08, 0.16, 0.82)
+        c.set_source_rgba(0.008, 0.016, 0.028, 0.92)
         c.fill_preserve()
         c.set_source_rgba(1, 1, 1, 0.10)
         c.set_line_width(1)
@@ -208,8 +199,8 @@ def grub(out):
     def pill(c, size):
         _rounded(c, 0, 0, size, size, 12)
         grad = cairo.LinearGradient(0, 0, size, 0)
-        grad.add_color_stop_rgba(0, 0.66, 0.44, 1.0, 0.85)
-        grad.add_color_stop_rgba(1, 1.0, 0.44, 0.57, 0.75)
+        grad.add_color_stop_rgba(0, 0.00, 0.72, 1.0, 0.88)
+        grad.add_color_stop_rgba(1, 0.04, 0.34, 1.0, 0.82)
         c.set_source(grad)
         c.fill()
     _nine_slice(out, "select", 40, 14, pill)
@@ -222,7 +213,7 @@ def grub(out):
 
     box = cairo.ImageSurface(cairo.FORMAT_ARGB32, 8, 8)
     c = cairo.Context(box)
-    c.set_source_rgba(0.08, 0.06, 0.12, 0.92)
+    c.set_source_rgba(0.004, 0.009, 0.016, 0.96)
     c.paint()
     box.write_to_png(os.path.join(out, "terminal_box_c.png"))
 
