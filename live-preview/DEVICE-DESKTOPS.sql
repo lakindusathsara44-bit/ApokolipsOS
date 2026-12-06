@@ -16,6 +16,7 @@ CREATE TABLE persistent_desktops (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   device_id UUID NOT NULL UNIQUE REFERENCES browser_devices(id) ON DELETE RESTRICT,
   state desktop_state NOT NULL DEFAULT 'provisioning',
+  desktop_version BIGINT NOT NULL DEFAULT 1 CHECK (desktop_version > 0),
   host_id TEXT,
   volume_id TEXT UNIQUE,
   vm_id TEXT UNIQUE,
