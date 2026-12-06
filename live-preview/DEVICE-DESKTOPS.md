@@ -15,7 +15,7 @@ One persistent desktop per browser profile. No account, email, password, OAuth o
 ## Resource model
 Each browser identity maps to exactly one durable desktop record. The record owns a server-generated UUID, one persistent data volume, an ephemeral VM root overlay based on a read-only verified OS image, quotas and lifecycle state.
 
-The VM root overlay is disposable. The user's home/data volume is persistent and mounted at /home/apokolips. Persist documents, downloads, projects and user preferences. Never put host credentials, VNC passwords or server configuration in the user volume.
+The VM root overlay is disposable and must be deleted on reset (it contains installed applications and system settings). The user's home/data volume is persistent and mounted at /home/apokolips; it too is deleted on reset. Persist documents, downloads, projects and user preferences. Never put host credentials, VNC passwords or server configuration in the user volume.
 
 Only one active writable VM lease is allowed per desktop. A second tab attaches to the existing lease or receives a clear already-active response; it must not mount the same volume in another VM. Use a per-desktop lock and renewable lease.
 
