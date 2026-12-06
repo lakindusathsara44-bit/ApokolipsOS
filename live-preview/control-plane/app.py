@@ -32,7 +32,7 @@ CPU_QUOTA = int(os.environ.get("DESKTOP_CPU_QUOTA", "2"))
 MEMORY_QUOTA = int(os.environ.get("DESKTOP_MEMORY_QUOTA_MB", "4096"))
 ROOT_IMAGE_VERSION = os.environ.get("APOKOLIPS_ROOT_IMAGE_VERSION", "unconfigured")
 
-if not DATABASE_URL or not ALLOWED_ORIGIN.startswith("https://"):
+if not DATABASE_URL or not ALLOWED_ORIGIN.startswith("https://") or ROOT_IMAGE_VERSION == "unconfigured" or "REPLACE_WITH" in ROOT_IMAGE_VERSION:
     raise RuntimeError("DATABASE_URL and an HTTPS APOKOLIPS_ALLOWED_ORIGIN are required")
 if not (1 <= CPU_QUOTA <= 4 and 1024 <= MEMORY_QUOTA <= 8192 and DATA_QUOTA > 0):
     raise RuntimeError("Desktop resource quotas are outside supported bounds")
@@ -121,7 +121,7 @@ def bootstrap(request: Request, response: Response,
     with db().connection() as conn:
         if existing:
             row = conn.execute(
-                "SELECT id, token_rotated_at FROM browser_devices WHERE token_digest=%s AND revoked_at IS NULL",
+                "SELECT id, token_rotated_at FROM browser_devices WHERE token_digest=%s AND revoked_at IS NULL FOR UPDATE",
                 (digest(existing),),
             ).fetchone()
             if row:
