@@ -69,7 +69,7 @@ def get_device(conn: psycopg.Connection, token: str | None):
         return None
     return conn.execute(
         """SELECT d.id AS device_id, p.id AS desktop_id, p.state, p.created_at,
-                  p.last_active_at, p.reset_completed_at
+                  p.last_active_at, p.reset_completed_at, p.desktop_version
            FROM browser_devices d JOIN persistent_desktops p ON p.device_id=d.id
            WHERE d.token_digest=%s AND d.revoked_at IS NULL
            FOR UPDATE OF d, p""",
@@ -234,8 +234,8 @@ def reset_challenge(request: Request,
                 raise HTTPException(409, "Desktop reset already requested")
             conn.execute(
                 """INSERT INTO desktop_reset_challenges(desktop_id, challenge_digest, desktop_version, expires_at)
-                   VALUES (%s, %s, 1, now() + interval '5 minutes')""",
-                (row["desktop_id"], digest(challenge)),
+                   VALUES (%s, %s, %s, now() + interval '5 minutes')""",
+                (row["desktop_id"], digest(challenge), row["desktop_version"]),
             )
     return JSONResponse({"challenge": challenge, "expiresInSeconds": CHALLENGE_TTL},
                         headers={"Cache-Control": "no-store"})
@@ -257,7 +257,7 @@ def reset_desktop(payload: ResetRequest, request: Request,
                    WHERE desktop_id=%s AND challenge_digest=%s AND consumed_at IS NULL
                      AND expires_at > now()
                    FOR UPDATE""",
-                (row["desktop_id"], digest(payload.challenge)),
+                (row["desktop_id"], digest(payload.challenge), row["desktop_version"]),
             ).fetchone()
             if not challenge:
                 raise HTTPException(400, "Reset challenge is invalid or expired")
