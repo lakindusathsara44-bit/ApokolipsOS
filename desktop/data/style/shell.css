@@ -1,12 +1,12 @@
 /* Aurora Shell stylesheet. Layered on top of libadwaita. */
 
-@define-color aurora_violet #a970ff;
-@define-color aurora_rose #ff6f91;
-@define-color aurora_amber #ffa45c;
+@define-color aurora_violet #00b7ff;
+@define-color aurora_rose #168cff;
+@define-color aurora_amber #70eaff;
 /* Surfaces that windows can sit behind (notifications, the on-screen
    indicators) are only just see-through: nothing blurs what's under them. */
-@define-color shell_bg rgba(20, 16, 30, 0.94);
-@define-color shell_fg #f2eefa;
+@define-color shell_bg rgba(3, 5, 9, 0.94);
+@define-color shell_fg #e8f7ff;
 @define-color shell_border rgba(255, 255, 255, 0.08);
 @define-color shell_hover rgba(255, 255, 255, 0.09);
 @define-color shell_active rgba(255, 255, 255, 0.16);
@@ -806,7 +806,7 @@ button.widget-remove:hover { background-color: @aurora_rose; }
 }
 .widget-gallery-icon.section-system { background-image: linear-gradient(145deg, #4fd1c5, #2b8f9e); box-shadow: 0 4px 12px rgba(79, 209, 197, 0.25); }
 .widget-gallery-icon.section-developers { background-image: linear-gradient(145deg, #60a5fa, #3b5bdb); box-shadow: 0 4px 12px rgba(96, 165, 250, 0.25); }
-.widget-gallery-icon.section-gamers { background-image: linear-gradient(145deg, #ff8a65, #e8467c); box-shadow: 0 4px 12px rgba(255, 111, 145, 0.28); }
+.widget-gallery-icon.section-gamers { background-image: linear-gradient(145deg, #ff8a65, #e8467c); box-shadow: 0 4px 12px rgba(22, 140, 255, 0.28); }
 
 .widget-gallery-icon.section-productivity { background-image: linear-gradient(145deg, #fbbf24, #f97316); box-shadow: 0 4px 12px rgba(251, 191, 36, 0.25); }
 .widget-gallery-item { min-width: 92px; padding: 10px 6px 8px; }
