@@ -133,3 +133,11 @@ The product decision is one persistent desktop per browser profile, without acco
 - [ ] Verify public live endpoint
 
 Do not label this live until the actual ISO has booted on the host and a browser has successfully controlled the desktop.
+
+## Control-plane implementation foundation
+
+A first FastAPI/PostgreSQL control-plane service now exists under [control-plane](control-plane/README.md). It provides browser-token bootstrap, device-owned desktop status, start/stop job enqueueing, and single-use reset challenges. The browser credential is a random Secure/HttpOnly/SameSite=Strict cookie; only its SHA-256 digest is stored in PostgreSQL. Reset requires the exact phrase and enqueues deletion rather than pretending that a browser request deleted a disk.
+
+The API binds to loopback through its systemd unit. Install instructions and environment template are in that directory. The service is not enabled automatically.
+
+**Not implemented yet:** a production host agent/job consumer, per-desktop QEMU launcher, persistent disk creation/mounting, lease-authenticated VNC/WebSocket routing, backup lifecycle, rate limiting at the edge, and end-to-end multi-browser tests. Therefore the API is a control-plane foundation, not a working multi-user cloud OS. Keep the current shared Basic Auth gate and do not enable public anonymous sessions.
