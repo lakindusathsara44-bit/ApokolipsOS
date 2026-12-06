@@ -1,0 +1,29 @@
+[Unit]
+Description=Apokolips OS device desktop control plane
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=apokolips
+Group=apokolips
+WorkingDirectory=/opt/apokolips-control-plane
+EnvironmentFile=/etc/apokolips-control-plane.env
+ExecStart=/opt/apokolips-control-plane/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8090 --workers 2
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/apokolips-control-plane
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+LimitNOFILE=8192
+
+[Install]
+WantedBy=multi-user.target
