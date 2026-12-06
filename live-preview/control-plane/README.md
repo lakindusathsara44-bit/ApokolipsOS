@@ -29,7 +29,7 @@ Apply the reviewed schema in ../DEVICE-DESKTOPS.sql before starting. The API req
 
 Send same-origin requests with credentials included and header X-Apokolips-Request: 1. The browser cookie is host-only, Secure, HttpOnly and SameSite=Strict. JavaScript cannot read it.
 
-Before the first visit, generate a cryptographically random profile key (at least 256 bits) once and persist it in browser-local storage for that origin. Send it as `X-Apokolips-Bootstrap-Key` on every bootstrap request. This key is an idempotency identifier, not the authentication cookie; the server stores only its digest and derives the HttpOnly cookie using the server-only device key secret. Reuse the same key across tabs to avoid duplicate desktops during simultaneous first visits. Never use a fingerprint or reuse the key across browser profiles.
+Before the first visit, generate a cryptographically random profile key (at least 256 bits) once and persist it in browser-local storage for that origin. Send it as `X-Apokolips-Bootstrap-Key` on every bootstrap request. This key is a sensitive bearer recovery credential: anyone who obtains it can claim that browser profile's desktop. Store it only in same-origin browser storage, never log it, never send it to analytics, and protect the preview site against XSS with a strict Content-Security-Policy and no untrusted scripts. The server stores only its digest and derives the HttpOnly cookie using the server-only device key secret. Reuse the same key across tabs to avoid duplicate desktops during simultaneous first visits. Never use a fingerprint or reuse the key across browser profiles.
 
 First visit:
 POST /api/device/bootstrap
