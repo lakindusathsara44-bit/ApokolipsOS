@@ -3,12 +3,12 @@
   --window-bg-color: #090c12;
   --view-bg-color: #070a10;
   --headerbar-bg-color: #0e131c;
-  --headerbar-backdrop-color: #171922;
+  --headerbar-backdrop-color: #080b11;
   --sidebar-bg-color: #0d121a;
   --sidebar-backdrop-color: #0a0f17;
-  --secondary-sidebar-bg-color: #191c26;
+  --secondary-sidebar-bg-color: #0a0f17;
   --popover-bg-color: #151d28;
   --dialog-bg-color: #101722;
   --card-bg-color: rgba(255, 255, 255, 0.055);
-  --thumbnail-bg-color: #242735;
+  --thumbnail-bg-color: #141d28;
 }
