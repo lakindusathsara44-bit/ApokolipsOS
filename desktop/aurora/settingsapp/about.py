@@ -87,7 +87,7 @@ class About(Page):
         s = self.group(_("Software"))
         debian = rel.get("DEBIAN_CODENAME", "")
         for title, value in (
-            (_("Operating system"), rel.get("PRETTY_NAME", "Aurora OS")),
+            (_("Operating system"), rel.get("PRETTY_NAME", "Apokolips OS")),
             (_("Based on"), f"Debian {debian}" if debian else "Debian"),
             (_("Desktop"), f"Apokolips Desktop {VERSION} ({os.environ.get('AURORA_COMPOSITOR', 'Wayland')})"),
             (_("Windowing system"), "Wayland" if os.environ.get("WAYLAND_DISPLAY") else "X11"),
