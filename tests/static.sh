@@ -174,6 +174,8 @@ check grep -q 'apokolips-os-' build/stages/90-iso.sh
 check grep -Fq 'apokolips-os-$VERSION-amd64.iso' .github/workflows/release-iso.yml
 check grep -Fq 'Apokolips OS $VERSION' .github/workflows/release-iso.yml
 check grep -q 'APOKOLIPS' branding/logo.py
+check grep -q 'render.py wallpaper build/wallpapers/apokolips-core.png' desktop/Makefile
+check grep -q 'apokolips-core.png' desktop/data/schemas/org.aurora.desktop.gschema.xml
 
 step "Translations"
 for po in desktop/po/*.po; do
