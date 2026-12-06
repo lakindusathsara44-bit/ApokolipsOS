@@ -176,7 +176,7 @@ def draw_wordmark(ctx, cx, y, size, alpha):
     if alpha <= 0:
         return
     ctx.select_font_face("Inter", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-    ctx.set_font_size(size * 0.082)
+    ctx.set_font_size(size)
     text = "APOKOLIPS"
     spacing = size * 0.055
     widths = [ctx.text_extents(c).x_advance for c in text]
