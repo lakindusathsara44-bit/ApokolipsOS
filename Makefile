@@ -52,7 +52,7 @@ desktop-dev:
 DEV_RUN = docker run --rm -e PYTHONPYCACHEPREFIX=/tmp/pyc -v $(CURDIR):/src:ro -w /src apokolips-os-dev
 
 dev-image:
-	docker build -q -t aurora-os-dev desktop/dev >/dev/null
+	docker build -q -t apokolips-os-dev desktop/dev >/dev/null
 
 test: test-static test-unit test-smoke
 
