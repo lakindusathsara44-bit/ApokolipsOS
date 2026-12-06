@@ -8,7 +8,7 @@ QWidget {
 /* The window is dark; what is inside it is transparent unless a rule below
    says otherwise. (Painting every child dark here outranks the rules for
    buttons and fields, and flattens them.) */
-#mainApp { background-color: #1a1625; border-radius: 8px; }
+#mainApp { background-color: #05080d; border-radius: 8px; }
 #mainApp QWidget { color: #f2eefa; }
 #mainApp QStackedWidget, #mainApp QFrame, #mainApp QScrollArea { background-color: transparent; }
 
@@ -22,7 +22,7 @@ QWidget {
 #mainApp #slideshow QTabWidget::pane {
     border: none;
     border-radius: 8px;
-    background-color: #1b1428;
+    background-color: #0a1019;
 }
 #mainApp #slideshow QStackedWidget {
     padding: 0;
@@ -34,7 +34,7 @@ QWidget {
    paints the partitions' names in black whatever the style, so the card is
    light: Aurora's lavender, not white (a gradient comes out in stripes). */
 #mainApp PartitionLabelsView {
-    background-color: #e4d9ff;
+    background-color: #c9f3ff;
     border-radius: 12px;
     padding: 4px 12px;
     margin: 10px 0 10px 0;
@@ -58,25 +58,25 @@ QPushButton:hover { background-color: rgba(255, 255, 255, 0.11); border-color: r
 QPushButton:pressed { background-color: rgba(255, 255, 255, 0.16); }
 QPushButton:disabled { color: #6f667d; background-color: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.06); }
 QPushButton:default, #view-button-next {
-    background-color: qlineargradient(x1: 0, y1: 0, x2: 1, y2: 0, stop: 0 #a970ff, stop: 1 #ff6f91);
+    background-color: qlineargradient(x1: 0, y1: 0, x2: 1, y2: 0, stop: 0 #00b7ff, stop: 1 #168cff);
     border: 1px solid rgba(255, 255, 255, 0.18);
     color: #ffffff;
     padding: 7px 30px;
 }
 QPushButton:default:hover, #view-button-next:hover {
-    background-color: qlineargradient(x1: 0, y1: 0, x2: 1, y2: 0, stop: 0 #b884ff, stop: 1 #ff85a2);
+    background-color: qlineargradient(x1: 0, y1: 0, x2: 1, y2: 0, stop: 0 #36caff, stop: 1 #55b8ff);
 }
 #view-button-next:disabled {
-    background-color: rgba(169, 112, 255, 0.22);
+    background-color: rgba(0, 183, 255, 0.22);
     border-color: rgba(255, 255, 255, 0.06);
     color: #8d8399;
 }
 #view-button-cancel { background-color: transparent; border-color: transparent; color: #b3aac6; }
-#view-button-cancel:hover { background-color: rgba(255, 111, 145, 0.14); color: #ffffff; }
+#view-button-cancel:hover { background-color: rgba(22, 140, 255, 0.14); color: #ffffff; }
 
 /* Fields and lists: soft, roomy, with the accent on focus. */
 QLineEdit, QSpinBox, QListView, QTreeView, QTextBrowser, QPlainTextEdit {
-    background-color: #221d30;
+    background-color: #101925;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 10px;
     color: #f2eefa;
@@ -86,7 +86,7 @@ QLineEdit, QSpinBox, QListView, QTreeView, QTextBrowser, QPlainTextEdit {
 }
 QLineEdit { min-height: 24px; min-width: 250px; padding: 6px 12px; }
 QLineEdit:hover { border-color: rgba(255, 255, 255, 0.22); }
-QLineEdit:focus, QSpinBox:focus { border: 1px solid #a970ff; background-color: #272136; }
+QLineEdit:focus, QSpinBox:focus { border: 1px solid #a970ff; background-color: #142131; }
 QLineEdit:disabled { color: #8d8399; background-color: #1d1929; }
 QListView, QTreeView { outline: 0; padding: 6px; }
 QListView::item, QTreeView::item { min-height: 28px; padding: 2px 8px; border-radius: 7px; }
@@ -111,7 +111,7 @@ QAbstractScrollArea { border: none; }
 QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }
 
 QToolTip {
-    background-color: #2a2438; color: #f2eefa;
+    background-color: #111c29; color: #f2eefa;
     border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; padding: 6px 9px;
 }
 QGroupBox {
@@ -131,7 +131,7 @@ QComboBox {
     border-radius: 9px;
     background-color: #221d30;
 }
-QComboBox:hover { border-color: #cba4ff; background-color: #272136; }
+QComboBox:hover { border-color: #48cfff; background-color: #272136; }
 QComboBox:on, QComboBox:focus { border-color: #a970ff; }
 QComboBox::drop-down {
     subcontrol-origin: padding;
