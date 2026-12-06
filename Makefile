@@ -1,10 +1,10 @@
 # Aurora OS build entry point (runs on the host, needs docker + kvm for `run`).
 
-BUILDER   := aurora-os-builder
+BUILDER   := apokolips-os-builder
 WORKVOL   := $(CURDIR)/work
 OUTDIR    := $(CURDIR)/out
 VERSION   := $(shell . config/aurora.conf && echo $$AURORA_VERSION)
-ISO       := $(OUTDIR)/aurora-os-$(VERSION)-amd64.iso
+ISO       := $(OUTDIR)/apokolips-os-$(VERSION)-amd64.iso
 # Package version: release.commit-count, e.g. 0.1.47 (newer builds upgrade older ones).
 PKG_VERSION := $(VERSION).$(shell git rev-list --count HEAD 2>/dev/null || echo 0)
 DOCKER_RUN = docker run --rm --privileged -e AURORA_PKG_VERSION=$(PKG_VERSION) \
@@ -49,7 +49,7 @@ desktop-dev:
 # test: everything that needs no ISO (sources, unit tests, headless desktop).
 # test-image / test-boot: checks on a built ISO; run before every release.
 
-DEV_RUN = docker run --rm -e PYTHONPYCACHEPREFIX=/tmp/pyc -v $(CURDIR):/src:ro -w /src aurora-os-dev
+DEV_RUN = docker run --rm -e PYTHONPYCACHEPREFIX=/tmp/pyc -v $(CURDIR):/src:ro -w /src apokolips-os-dev
 
 dev-image:
 	docker build -q -t aurora-os-dev desktop/dev >/dev/null
