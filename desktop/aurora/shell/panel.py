@@ -355,7 +355,7 @@ class AuroraMenu(Gtk.MenuButton):
         who = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         who.append(Gtk.Label(label=name, xalign=0, css_classes=["aurora-menu-name"]))
         from aurora import VERSION
-        who.append(Gtk.Label(label=f"{GLib.get_host_name()} · Aurora OS {VERSION}", xalign=0,
+        who.append(Gtk.Label(label=f"{GLib.get_host_name()} · Apokolips OS {VERSION}", xalign=0,
                              css_classes=["aurora-menu-sub"]))
         head.append(who)
         lock = Gtk.Button(icon_name="system-lock-screen-symbolic", hexpand=True,
@@ -441,7 +441,7 @@ class Panel(LayerWindow):
 
         right = Gtk.Box(spacing=2, css_classes=["panel-island"], valign=Gtk.Align.CENTER)
         right.append(Tray())
-        # Aurora Assistant, one click away (it explains how to turn AI on if it's off).
+        # Apokolips Assistant, one click away (it explains how to turn AI on if it's off).
         assistant = Gtk.Button(icon_name="aurora-assistant-symbolic",
                                tooltip_text=_("Aurora Assistant (Super+Shift+Space)"),
                                css_classes=["flat", "panel-button", "panel-assistant"])
