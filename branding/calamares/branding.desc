@@ -13,14 +13,14 @@ sidebar: qml,top
 navigation: widget
 
 strings:
-    productName:         "Aurora OS"
-    shortProductName:    "Aurora"
+    productName:         "Apokolips OS"
+    shortProductName:    "Apokolips"
     version:             "@VERSION@"
     shortVersion:        "@VERSION@"
-    versionedName:       "Aurora OS @VERSION@"
-    shortVersionedName:  "Aurora @VERSION@"
-    bootloaderEntryName: "Aurora"
-    productUrl:          "https://github.com/padovanl/auroraOS"
+    versionedName:       "Apokolips OS @VERSION@"
+    shortVersionedName:  "Apokolips @VERSION@"
+    bootloaderEntryName: "Apokolips OS"
+    productUrl:          "https://github.com/lakindusathsara44-bit/ApokolipsOS"
     supportUrl:          ""
     knownIssuesUrl:      ""
     releaseNotesUrl:     ""
@@ -34,10 +34,10 @@ slideshow:               "show.qml"
 slideshowAPI:            1
 
 style:
-   SidebarBackground:        "#14101e"
+   SidebarBackground:        "#05080d"
    SidebarText:              "#cfc7dd"
    SidebarTextCurrent:       "#ffffff"
-   SidebarBackgroundCurrent: "#a970ff"
+   SidebarBackgroundCurrent: "#00b7ff"
 
 uploadServer:
     type: "none"
