@@ -87,7 +87,7 @@ class Appearance(Page):
             # Each style is a whole icon theme; the app icons beside the row
             # are the ones that change, so the choice can be seen being made.
             styles = list(look.ICON_STYLES)
-            labels = {"galaxy": _("Galaxy"), "ribbon": _("Aurora ribbon"),
+            labels = {"galaxy": _("Galaxy"), "ribbon": _("Apokolips flame"),
                       "glass": _("Glass"), "clay": _("Clay"), "bolt": _("Lightning")}
             current_style = aurora.get_string("icon-style")
             icons_row = Adw.ComboRow(
