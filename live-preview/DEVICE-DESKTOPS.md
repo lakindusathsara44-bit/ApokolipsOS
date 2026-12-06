@@ -25,13 +25,13 @@ Only one active writable VM lease is allowed per desktop. A second tab attaches 
 3. Reconnect validates the cookie, acquires/renews the lease and reconnects to that desktop's private WebSocket proxy.
 4. Idle timeout stops the VM but retains the data volume.
 5. Returning visitor starts a fresh VM overlay and attaches the same data volume.
-6. Reset requires explicit confirmation, fences/stops the VM, detaches the volume, deletes every desktop-owned volume and snapshot, verifies deletion, then marks reset.
+6. Reset requires explicit confirmation, fences/stops the VM, detaches storage, deletes the complete root overlay, data volume, snapshots and backup copies, verifies deletion, then provisions a fresh empty desktop and increments desktop_version. The browser identity remains unchanged.
 7. Failures remain in deleting/error state and alert operators. Never report deletion success before host verification.
 
 ## Reset safety
 The reset screen must state that files, downloads, projects, installed applications and settings will be permanently erased. The client requests a short-lived reset challenge. The server returns a random single-use challenge bound to the device and desktop version. User must tick a checkbox and type DELETE MY DESKTOP. Submission requires a same-origin custom header.
 
-The server verifies the device cookie, challenge expiry and ownership, exact phrase, Origin/Host, CSRF protection and unused challenge. Consume it atomically and enqueue an idempotent reset job. The UI says Reset requested until the host confirms the VM is stopped and all owned storage is deleted. Client confirmation is not proof of deletion.
+The server verifies the device cookie, challenge expiry and ownership, exact phrase, Origin/Host, CSRF protection and unused challenge. Consume it atomically and enqueue an idempotent reset job. The UI says Reset requested until the host confirms the VM is stopped and all old root/data volumes, snapshots and backup copies are deleted, then confirms a clean desktop is being provisioned. Client confirmation is not proof of deletion.
 
 ## Control-plane API contract
 All routes are same-origin HTTPS. No route accepts a disk path, QEMU argument, arbitrary command, VNC target or user-selected VM ID.
@@ -57,7 +57,7 @@ The public API must not run QEMU or shell commands directly. It writes lifecycle
 - WebSocket proxy authenticates the device lease and routes only to that desktop's private VNC endpoint.
 - Do not use shared Nginx Basic Auth as multi-tenant identity.
 - Enforce CPU, RAM, disk, I/O, process and network quotas with host cgroups and confinement.
-- Encrypt backups and define retention. Reset must apply the published deletion policy to backups too.
+- Encrypt backups and define retention. Reset must delete every backup copy and snapshot of that desktop; no recoverable copy may remain after reset completion.
 
 ## Acceptance tests
 - Two browser profiles receive different identities, VM UUIDs and storage.
@@ -67,7 +67,7 @@ The public API must not run QEMU or shell commands directly. It writes lifecycle
 - Expired, replayed, missing and cross-device reset challenges are rejected.
 - Incorrect confirmation never queues deletion.
 - Active VM is fenced/stopped before storage deletion.
-- Completion is reported only after host verifies all owned volumes/snapshots are gone.
+- Completion is reported only after the host verifies all old root/data volumes, snapshots and backup copies are gone and a clean desktop is reprovisioned.
 - Forged IDs, paths, QEMU options, WebSocket targets and cross-device calls are rejected.
 - Cookies are Secure, HttpOnly, SameSite=Strict; raw tokens never reach logs/database.
 - Capacity exhaustion never falls back to a shared desktop.
