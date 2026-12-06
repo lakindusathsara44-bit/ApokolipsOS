@@ -55,8 +55,7 @@ print(f"{len(files)} files parsed")
 EOF
 
 step "Apokolips identity"
-check grep -q '^AURORA_NAME="Apokolips OS"
-for po in desktop/po/*.po; do
+check grep -q '^AURORA_NAME="Apokolips OS"for po in desktop/po/*.po; do
     [ -e "$po" ] || continue
     msgfmt --check -o /dev/null "$po" || { echo "FAILED: $po"; fail=1; }
 done
@@ -111,8 +110,7 @@ fi
 
 exit $fail
  config/aurora.conf
-check grep -q '^AURORA_ID="apokolips"
-for po in desktop/po/*.po; do
+check grep -q '^AURORA_ID="apokolips"for po in desktop/po/*.po; do
     [ -e "$po" ] || continue
     msgfmt --check -o /dev/null "$po" || { echo "FAILED: $po"; fail=1; }
 done
