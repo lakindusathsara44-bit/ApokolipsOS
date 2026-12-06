@@ -254,8 +254,8 @@ def reset_desktop(payload: ResetRequest, request: Request,
                 raise HTTPException(401, "Browser identity not found")
             challenge = conn.execute(
                 """SELECT id FROM desktop_reset_challenges
-                   WHERE desktop_id=%s AND challenge_digest=%s AND consumed_at IS NULL
-                     AND expires_at > now()
+                   WHERE desktop_id=%s AND challenge_digest=%s AND desktop_version=%s
+                     AND consumed_at IS NULL AND expires_at > now()
                    FOR UPDATE""",
                 (row["desktop_id"], digest(payload.challenge), row["desktop_version"]),
             ).fetchone()
