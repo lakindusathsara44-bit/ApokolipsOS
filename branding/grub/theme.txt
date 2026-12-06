@@ -1,10 +1,10 @@
-# Aurora OS GRUB theme
+# Apokolips OS GRUB theme
 # Images come from branding/render.py; fonts are made by build/stages/50-branding.sh
 # with a Latin-only glyph range (full-coverage fonts exhaust GRUB's heap on BIOS).
 # Positions are "percent ± pixels", so the layout stays centered on any screen.
 title-text: ""
 desktop-image: "background.png"
-desktop-color: "#0d0a14"
+desktop-color: "#03060b"
 terminal-font: "Inter Regular 18"
 terminal-box: "terminal_box_*.png"
 
@@ -30,7 +30,7 @@ terminal-box: "terminal_box_*.png"
     width = 100%
     align = "center"
     text = "Version @AURORA_VERSION@  ·  Choose how to start"
-    color = "#a79fbb"
+    color = "#a5bdce"
     font = "Inter Regular 16"
 }
 
@@ -72,6 +72,6 @@ terminal-box: "terminal_box_*.png"
     align = "center"
     id = "__timeout__"
     text = "Starting @AURORA_NAME@ in %d s"
-    color = "#b9a8e6"
+    color = "#62dfff"
     font = "Inter Regular 16"
 }
