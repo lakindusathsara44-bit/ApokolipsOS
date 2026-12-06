@@ -82,7 +82,8 @@ websockify listens on `127.0.0.1:6081` and forwards to QEMU VNC at `127.0.0.1:59
 1. Point a DNS name (for example `preview.example.com`) to the host.
 2. Create credentials: `sudo htpasswd -c /etc/nginx/.htpasswd-apokolips <username>`.
 3. Replace the example hostname and certificate paths in `nginx/apokolips-live.conf`.
-4. Obtain a valid certificate using Certbot, then enable the Nginx site:
+4. Obtain a certificate before enabling this TLS server block (stop Nginx temporarily if using standalone validation): `sudo systemctl stop nginx && sudo certbot certonly --standalone -d preview.example.com && sudo systemctl start nginx`.
+5. Enable the Nginx site:
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/apokolips-live.conf /etc/nginx/sites-enabled/apokolips-live.conf
@@ -90,13 +91,13 @@ sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-5. Create `/var/www/apokolips-live/live-preview-config.json`:
+6. Create `/var/www/apokolips-live/live-preview-config.json`:
 
 ```json
 {"novncUrl":"/novnc/vnc.html?autoconnect=true&resize=scale&path=websockify"}
 ```
 
-Protect this config from untrusted writes. The HTML page accepts only a same-origin noVNC path.
+Protect this config from untrusted writes. The HTML page accepts only a same-origin noVNC path. In the cloud firewall, allow inbound TCP 80 and 443; keep 5901 and 6081 closed. Restrict SSH to your own IP.
 
 ## Security
 
