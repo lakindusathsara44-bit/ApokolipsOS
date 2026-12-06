@@ -31,9 +31,12 @@ DATA_QUOTA = int(os.environ.get("DESKTOP_DATA_QUOTA_BYTES", str(10 * 1024**3)))
 CPU_QUOTA = int(os.environ.get("DESKTOP_CPU_QUOTA", "2"))
 MEMORY_QUOTA = int(os.environ.get("DESKTOP_MEMORY_QUOTA_MB", "4096"))
 ROOT_IMAGE_VERSION = os.environ.get("APOKOLIPS_ROOT_IMAGE_VERSION", "unconfigured")
+DEVICE_KEY_SECRET = os.environ.get("APOKOLIPS_DEVICE_KEY_SECRET", "")
 
-if not DATABASE_URL or not ALLOWED_ORIGIN.startswith("https://") or ROOT_IMAGE_VERSION == "unconfigured" or "REPLACE_WITH" in ROOT_IMAGE_VERSION:
-    raise RuntimeError("DATABASE_URL and an HTTPS APOKOLIPS_ALLOWED_ORIGIN are required")
+if (not DATABASE_URL or not ALLOWED_ORIGIN.startswith("https://")
+        or ROOT_IMAGE_VERSION == "unconfigured" or "REPLACE_WITH" in ROOT_IMAGE_VERSION
+        or len(DEVICE_KEY_SECRET) < 64):
+    raise RuntimeError("DATABASE_URL, HTTPS origin, immutable root image and 256-bit device key secret are required")
 if not (1 <= CPU_QUOTA <= 4 and 1024 <= MEMORY_QUOTA <= 8192 and DATA_QUOTA > 0):
     raise RuntimeError("Desktop resource quotas are outside supported bounds")
 
@@ -115,7 +118,8 @@ def healthz():
 
 @app.post("/api/device/bootstrap")
 def bootstrap(request: Request, response: Response,
-              marker: Annotated[str | None, Header(alias="X-Apokolips-Request")] = None):
+              marker: Annotated[str | None, Header(alias="X-Apokolips-Request")] = None,
+              bootstrap_key: Annotated[str | None, Header(alias="X-Apokolips-Bootstrap-Key")] = None):
     require_same_origin(request, marker)
     existing = request.cookies.get(COOKIE_NAME)
     with db().connection() as conn:
@@ -132,24 +136,43 @@ def bootstrap(request: Request, response: Response,
                 set_device_cookie(response, existing)
                 return {"status": "known-device"}
 
-        token = secrets.token_urlsafe(48)
+        # A profile-scoped random key makes first-visit bootstrap idempotent across tabs.
+        # It is an identifier, not an authentication credential; the server secret
+        # derives the HttpOnly bearer cookie and is never sent to the browser.
+        if (not bootstrap_key or len(bootstrap_key) < 40 or len(bootstrap_key) > 128
+                or not bootstrap_key.isascii()
+                or not all(ch.isalnum() or ch in "-_" for ch in bootstrap_key)):
+            raise HTTPException(400, "A valid browser-profile bootstrap key is required")
+        token = hmac.new(
+            DEVICE_KEY_SECRET.encode("utf-8"), bootstrap_key.encode("ascii"), hashlib.sha256
+        ).hexdigest()
         with conn.transaction():
             device = conn.execute(
-                "INSERT INTO browser_devices(token_digest) VALUES (%s) RETURNING id",
-                (digest(token),),
+                """INSERT INTO browser_devices(token_digest, bootstrap_key_digest)
+                   VALUES (%s, %s)
+                   ON CONFLICT (bootstrap_key_digest)
+                   DO UPDATE SET last_seen_at=now()
+                   RETURNING id""",
+                (digest(token), digest(bootstrap_key)),
             ).fetchone()
             desktop = conn.execute(
                 """INSERT INTO persistent_desktops
                    (device_id, state, root_image_version, data_quota_bytes, cpu_quota, memory_quota_mb)
-                   VALUES (%s, 'provisioning', %s, %s, %s, %s) RETURNING id""",
+                   VALUES (%s, 'provisioning', %s, %s, %s, %s)
+                   ON CONFLICT (device_id) DO NOTHING
+                   RETURNING id""",
                 (device["id"], ROOT_IMAGE_VERSION, DATA_QUOTA, CPU_QUOTA, MEMORY_QUOTA),
             ).fetchone()
-            conn.execute(
-                "INSERT INTO desktop_jobs(desktop_id, operation, status) VALUES (%s, 'provision', 'queued')",
-                (desktop["id"],),
-            )
+            if desktop:
+                conn.execute(
+                    "INSERT INTO desktop_jobs(desktop_id, operation, status) VALUES (%s, 'provision', 'queued')",
+                    (desktop["id"],),
+                )
+                result = {"status": "created", "desktopState": "provisioning"}
+            else:
+                result = {"status": "known-device"}
     set_device_cookie(response, token)
-    return {"status": "created", "desktopState": "provisioning"}
+    return result
 
 
 @app.get("/api/desktop")
