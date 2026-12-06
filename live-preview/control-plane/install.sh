@@ -9,6 +9,9 @@ if ! id apokolips >/dev/null 2>&1; then
   echo "The restricted apokolips service account is missing. Install the KVM host prerequisites first." >&2
   exit 1
 fi
+if ! command -v apt-get >/dev/null 2>&1; then echo "Debian/Ubuntu host required." >&2; exit 1; fi
+apt-get update
+apt-get install -y python3 python3-venv
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 install -d -o root -g apokolips -m 0750 /opt/apokolips-control-plane
 install -o root -g apokolips -m 0640 "$PROJECT_DIR/app.py" /opt/apokolips-control-plane/app.py
