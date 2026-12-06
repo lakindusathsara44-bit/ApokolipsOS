@@ -137,8 +137,9 @@ def bootstrap(request: Request, response: Response,
                 return {"status": "known-device"}
 
         # A profile-scoped random key makes first-visit bootstrap idempotent across tabs.
-        # It is an identifier, not an authentication credential; the server secret
-        # derives the HttpOnly bearer cookie and is never sent to the browser.
+        # Treat this high-entropy profile key as a bearer recovery credential: anyone
+        # who steals it can claim the same desktop. The server secret itself is
+        # never sent to the browser.
         if (not bootstrap_key or len(bootstrap_key) < 40 or len(bootstrap_key) > 128
                 or not bootstrap_key.isascii()
                 or not all(ch.isalnum() or ch in "-_" for ch in bootstrap_key)):
