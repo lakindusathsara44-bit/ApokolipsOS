@@ -6,17 +6,17 @@ format = """$username$hostname$directory$git_branch$git_status$python$nodejs$rus
 $docker_context$cmd_duration$character"""
 
 [username]
-style_user = "bold #a970ff"
+style_user = "bold #00b7ff"
 format = "[$user]($style)"
 show_always = true
 
 [hostname]
 ssh_only = false
-style = "bold #ff6f91"
+style = "bold #168cff"
 format = "[@$hostname]($style) "
 
 [directory]
-style = "bold #cdb2ff"
+style = "bold #8bdfff"
 truncation_length = 4
 truncate_to_repo = true
 read_only = " 󰌾"
@@ -32,7 +32,7 @@ format = "([$all_status$ahead_behind]($style) )"
 
 [python]
 symbol = "py "
-style = "#ffa45c"
+style = "#70eaff"
 format = "[$symbol$version( \\($virtualenv\\))]($style) "
 
 [nodejs]
@@ -51,7 +51,7 @@ format = "[🐳 $context]($style) "
 
 [cmd_duration]
 min_time = 2000
-style = "#8d869c"
+style = "#9ab3c5"
 format = "[took $duration]($style) "
 
 [character]
