@@ -1,14 +1,14 @@
 /* Aurora's dark surfaces: cool charcoal chrome and distinct content layers. */
 :root {
-  --window-bg-color: #171922;
-  --view-bg-color: #13151d;
-  --headerbar-bg-color: #1c1f2a;
+  --window-bg-color: #090c12;
+  --view-bg-color: #070a10;
+  --headerbar-bg-color: #0e131c;
   --headerbar-backdrop-color: #171922;
-  --sidebar-bg-color: #1b1e29;
-  --sidebar-backdrop-color: #191c26;
+  --sidebar-bg-color: #0d121a;
+  --sidebar-backdrop-color: #0a0f17;
   --secondary-sidebar-bg-color: #191c26;
-  --popover-bg-color: #242735;
-  --dialog-bg-color: #20232f;
+  --popover-bg-color: #151d28;
+  --dialog-bg-color: #101722;
   --card-bg-color: rgba(255, 255, 255, 0.055);
   --thumbnail-bg-color: #242735;
 }
