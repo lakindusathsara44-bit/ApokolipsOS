@@ -37,7 +37,7 @@ rm -rf "$tmp"
 
 step "XML (labwc, greeter, polkit)"
 check xmllint --noout desktop/data/labwc/*.xml desktop/data/greeter/*.xml \
-    desktop/data/style/lock.ui overlay/usr/share/polkit-1/actions/*.policy
+    desktop/data/style/lock.ui branding/apokolips-mark.svg overlay/usr/share/polkit-1/actions/*.policy
 
 step "Installer configuration (YAML)"
 check python3 - <<'EOF'
@@ -53,6 +53,125 @@ for custom in ("aurora-finalize", "aurora-sources"):
     assert custom in execs, f"{custom} not in exec sequence"
 print(f"{len(files)} files parsed")
 EOF
+
+step "Apokolips identity"
+check grep -q '^AURORA_NAME="Apokolips OS"
+for po in desktop/po/*.po; do
+    [ -e "$po" ] || continue
+    msgfmt --check -o /dev/null "$po" || { echo "FAILED: $po"; fail=1; }
+done
+echo "ok"
+
+step "Theme generator"
+tmp=$(mktemp -d)
+check python3 desktop/data/themes/generate.py "$tmp"
+test -f "$tmp/Aurora/openbox-3/close-active.svg" || { echo "FAILED: traffic buttons"; fail=1; }
+rm -rf "$tmp"
+
+step "App manifest is consistent"
+check python3 - <<'PY'
+import re
+rows = [l.split("|") for l in open("config/apps.manifest") if l.strip() and not l.startswith("#")]
+ids = [r[2].strip() for r in rows]
+assert all(len(r) == 4 and r[3].strip() in ("yes", "no") for r in rows), "bad manifest row"
+assert len(ids) == len(set(ids)), "duplicate ids in manifest"
+hidden = {l.strip() for l in open("config/hidden-apps.list") if l.strip() and not l.startswith("#")}
+assert not hidden & set(ids), f"manifest apps are hidden: {hidden & set(ids)}"
+print(f"{len(ids)} default apps")
+PY
+
+step "Bundled videos fit GitHub's file size limit"
+check python3 - <<'PY'
+from pathlib import Path
+files = list(Path('branding/wallpapers/animated').glob('*.mp4'))
+large = [str(path) for path in files if path.stat().st_size > 48 * 1024 ** 2]
+assert not large, 'Videos above 48 MiB: ' + ', '.join(large)
+print(f'{len(files)} videos below 48 MiB')
+PY
+
+step "Website technical page matches README"
+check python3 tools/build-site.py --check
+check python3 tools/check-site-links.py
+
+step "Documentation matches its sources and the code"
+check python3 tools/build-manual.py --check
+
+step "Package lists have no duplicates"
+dups=$(sed -e 's/#.*//' -e '/^\s*$/d' config/packages/*.list | sort | uniq -d)
+if [ -n "$dups" ]; then echo "FAILED: duplicated packages: $dups"; fail=1; else echo "ok"; fi
+
+step "PowerShell scripts are plain ASCII"
+# Windows PowerShell 5.1 reads a UTF-8 file without a BOM as ANSI: a dash or an
+# arrow turns into bytes that include a quote, and the script doesn't parse.
+if grep -nP '[^\x00-\x7F]' tools/hyperv/*.ps1; then
+    echo "FAILED: non-ASCII characters in a .ps1 file"; fail=1
+else
+    echo "ok"
+fi
+
+exit $fail
+ config/aurora.conf
+check grep -q '^AURORA_ID="apokolips"
+for po in desktop/po/*.po; do
+    [ -e "$po" ] || continue
+    msgfmt --check -o /dev/null "$po" || { echo "FAILED: $po"; fail=1; }
+done
+echo "ok"
+
+step "Theme generator"
+tmp=$(mktemp -d)
+check python3 desktop/data/themes/generate.py "$tmp"
+test -f "$tmp/Aurora/openbox-3/close-active.svg" || { echo "FAILED: traffic buttons"; fail=1; }
+rm -rf "$tmp"
+
+step "App manifest is consistent"
+check python3 - <<'PY'
+import re
+rows = [l.split("|") for l in open("config/apps.manifest") if l.strip() and not l.startswith("#")]
+ids = [r[2].strip() for r in rows]
+assert all(len(r) == 4 and r[3].strip() in ("yes", "no") for r in rows), "bad manifest row"
+assert len(ids) == len(set(ids)), "duplicate ids in manifest"
+hidden = {l.strip() for l in open("config/hidden-apps.list") if l.strip() and not l.startswith("#")}
+assert not hidden & set(ids), f"manifest apps are hidden: {hidden & set(ids)}"
+print(f"{len(ids)} default apps")
+PY
+
+step "Bundled videos fit GitHub's file size limit"
+check python3 - <<'PY'
+from pathlib import Path
+files = list(Path('branding/wallpapers/animated').glob('*.mp4'))
+large = [str(path) for path in files if path.stat().st_size > 48 * 1024 ** 2]
+assert not large, 'Videos above 48 MiB: ' + ', '.join(large)
+print(f'{len(files)} videos below 48 MiB')
+PY
+
+step "Website technical page matches README"
+check python3 tools/build-site.py --check
+check python3 tools/check-site-links.py
+
+step "Documentation matches its sources and the code"
+check python3 tools/build-manual.py --check
+
+step "Package lists have no duplicates"
+dups=$(sed -e 's/#.*//' -e '/^\s*$/d' config/packages/*.list | sort | uniq -d)
+if [ -n "$dups" ]; then echo "FAILED: duplicated packages: $dups"; fail=1; else echo "ok"; fi
+
+step "PowerShell scripts are plain ASCII"
+# Windows PowerShell 5.1 reads a UTF-8 file without a BOM as ANSI: a dash or an
+# arrow turns into bytes that include a quote, and the script doesn't parse.
+if grep -nP '[^\x00-\x7F]' tools/hyperv/*.ps1; then
+    echo "FAILED: non-ASCII characters in a .ps1 file"; fail=1
+else
+    echo "ok"
+fi
+
+exit $fail
+ config/aurora.conf
+check grep -q 'productName: *"Apokolips OS"' branding/calamares/branding.desc
+check grep -q 'Name=Apokolips OS' branding/plymouth/aurora.plymouth
+check grep -q 'apokolips-os-' Makefile
+check grep -q 'apokolips-os-' build/stages/90-iso.sh
+check grep -q 'APOKOLIPS' branding/logo.py
 
 step "Translations"
 for po in desktop/po/*.po; do
