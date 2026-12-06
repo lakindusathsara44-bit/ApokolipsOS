@@ -1,6 +1,6 @@
 [org.gnome.desktop.interface]
 color-scheme='prefer-dark'
-accent-color='purple'
+accent-color='blue'
 icon-theme='Aurora-Dark'
 gtk-theme='adw-gtk3-dark'
 font-name='Inter 10.5'
