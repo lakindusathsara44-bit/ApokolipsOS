@@ -5,19 +5,16 @@ It never starts QEMU, accepts host paths, or exposes a VNC target.
 """
 from __future__ import annotations
 
-import hashlib
 import hmac
 import os
 import secrets
-import uuid
 
 from identity import derive_device_token, digest, is_valid_bootstrap_key, parse_device_key_secret
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
 import psycopg
-from fastapi import FastAPI, Header, HTTPException, Request, Response, status
+from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from psycopg.rows import dict_row
@@ -63,17 +60,16 @@ def db() -> ConnectionPool:
     return pool
 
 
-def get_device(conn: psycopg.Connection, token: str | None):
+def get_device(conn: psycopg.Connection, token: str | None, *, for_update: bool = False):
     if not token or len(token) < 40 or len(token) > 200:
         return None
-    return conn.execute(
-        """SELECT d.id AS device_id, p.id AS desktop_id, p.state, p.created_at,
-                  p.last_active_at, p.reset_completed_at, p.desktop_version
-           FROM browser_devices d JOIN persistent_desktops p ON p.device_id=d.id
-           WHERE d.token_digest=%s AND d.revoked_at IS NULL
-           FOR UPDATE OF d, p""",
-        (digest(token),),
-    ).fetchone()
+    query = """SELECT d.id AS device_id, p.id AS desktop_id, p.state, p.created_at,
+                      p.last_active_at, p.reset_completed_at, p.desktop_version
+               FROM browser_devices d JOIN persistent_desktops p ON p.device_id=d.id
+               WHERE d.token_digest=%s AND d.revoked_at IS NULL"""
+    if for_update:
+        query += " FOR UPDATE OF d, p"
+    return conn.execute(query, (digest(token),)).fetchone()
 
 
 def require_same_origin(request: Request, marker: str | None):
@@ -202,7 +198,7 @@ def start_desktop(request: Request,
     require_same_origin(request, marker)
     with db().connection() as conn:
         with conn.transaction():
-            row = get_device(conn, request.cookies.get(COOKIE_NAME))
+            row = get_device(conn, request.cookies.get(COOKIE_NAME), for_update=True)
             if not row:
                 raise HTTPException(401, "Browser identity not found")
             state = row["state"]
@@ -281,8 +277,8 @@ def reset_desktop(payload: ResetRequest, request: Request,
                 raise HTTPException(401, "Browser identity not found")
             challenge = conn.execute(
                 """SELECT id FROM desktop_reset_challenges
-                   WHERE desktop_id=%s AND challenge_digest=%s AND consumed_at IS NULL
-                     AND expires_at > now()
+                   WHERE desktop_id=%s AND challenge_digest=%s AND desktop_version=%s
+                     AND consumed_at IS NULL AND expires_at > now()
                    FOR UPDATE""",
                 (row["desktop_id"], digest(payload.challenge), row["desktop_version"]),
             ).fetchone()
