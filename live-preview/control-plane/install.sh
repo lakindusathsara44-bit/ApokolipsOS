@@ -15,6 +15,7 @@ apt-get install -y python3 python3-venv
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 install -d -o root -g apokolips -m 0750 /opt/apokolips-control-plane
 install -o root -g apokolips -m 0640 "$PROJECT_DIR/app.py" /opt/apokolips-control-plane/app.py
+install -o root -g apokolips -m 0640 "$PROJECT_DIR/identity.py" /opt/apokolips-control-plane/identity.py
 install -o root -g apokolips -m 0640 "$PROJECT_DIR/requirements.txt" /opt/apokolips-control-plane/requirements.txt
 python3 -m venv /opt/apokolips-control-plane/venv
 /opt/apokolips-control-plane/venv/bin/pip install --disable-pip-version-check --requirement /opt/apokolips-control-plane/requirements.txt
