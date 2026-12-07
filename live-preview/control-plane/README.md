@@ -8,6 +8,7 @@ Required environment:
 - DATABASE_URL: PostgreSQL connection string from a secret manager.
 - APOKOLIPS_ALLOWED_ORIGIN: exact HTTPS origin, e.g. https://preview.apokolips.xyz.
 - APOKOLIPS_ROOT_IMAGE_VERSION: immutable verified guest image identifier.
+- APOKOLIPS_DEVICE_KEY_SECRET: stable server-only HMAC secret, at least 32 random bytes encoded as hex (`openssl rand -hex 32`). Preserve it across restarts and backups; rotating it without a migration breaks browser-key recovery.
 
 Optional quota environment:
 - DESKTOP_DATA_QUOTA_BYTES (default 10 GiB)
@@ -22,7 +23,7 @@ Bind only to loopback behind the authenticated TLS reverse proxy. Do not expose 
 
 ## Database
 
-Apply the reviewed schema in ../DEVICE-DESKTOPS.sql before starting. The API requires PostgreSQL with pgcrypto. The schema is a starting migration and must be applied by an operator after reviewing the target database.
+For a fresh database, review and apply ../DEVICE-DESKTOPS.sql. For an existing database created before browser-profile bootstrap, apply migrations/001_browser_profile_bootstrap.sql first. The API requires PostgreSQL with pgcrypto. These are operator-run migrations; do not apply them blindly to a production database.
 
 ## Browser calls
 
@@ -58,10 +59,10 @@ The challenge is single-use, expires after five minutes, and is stored only as a
 
 1. Provision PostgreSQL and create a least-privilege database/user.
 2. Apply ../DEVICE-DESKTOPS.sql after reviewing it.
-3. Copy .env.example to /etc/apokolips-control-plane.env. Replace the database password and set APOKOLIPS_ROOT_IMAGE_VERSION to the digest of the verified immutable guest image. The API refuses to start with an unconfigured image value.
+3. Copy .env.example to /etc/apokolips-control-plane.env. Set the database password, APOKOLIPS_ROOT_IMAGE_VERSION to the digest of the verified immutable guest image, and generate APOKOLIPS_DEVICE_KEY_SECRET with `openssl rand -hex 32`. Keep that HMAC secret stable and root-protected; do not commit it. The API refuses to start if required values are missing or placeholders.
 4. Set file ownership to root:apokolips and mode 0640.
 5. Run sudo bash live-preview/control-plane/install.sh from the repository root.
 6. Review the unit and environment file, then start it manually. It listens only on 127.0.0.1:8090.
 7. Keep the existing Nginx Basic Auth protection until the complete multi-tenant rollout gates pass. Do not publish the API or remove the shared gate yet.
 
-The installer installs Python and a virtual environment, copies the API and installs pinned direct dependencies. It does not create the database, provision a VM host, configure TLS, install a host agent, or enable/start the service automatically.
+The installer installs Python and a virtual environment, copies the API plus its identity helper and installs pinned direct dependencies. It does not create the database, provision a VM host, configure TLS, install a host agent, or enable/start the service automatically.
