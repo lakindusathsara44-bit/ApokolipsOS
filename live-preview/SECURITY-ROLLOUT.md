@@ -3,7 +3,8 @@
 Do not switch the public preview hostname from protected single-operator mode to anonymous device sessions until every gate passes.
 
 ## Gate A — Control plane
-- Device cookie bootstrap, token hashing/rotation/revocation and CSRF/Origin validation are implemented and tested.
+- IndexedDB browser-profile bootstrap, HMAC-derived HttpOnly device cookies, digest-only key storage, revocation and CSRF/Origin validation are implemented and tested.
+- The server-only HMAC secret is backed up and kept stable; key rotation has a reviewed migration/recovery plan.
 - Database migrations, transactional device-to-desktop uniqueness, durable job queue and audit events are deployed.
 - Strict request limits, rate limits and generic public errors are enabled.
 - No account or OAuth dependency is introduced.
