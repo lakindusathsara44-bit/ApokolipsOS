@@ -148,7 +148,8 @@ def bootstrap(request: Request, response: Response,
                 """INSERT INTO browser_devices(token_digest, bootstrap_key_digest)
                    VALUES (%s, %s)
                    ON CONFLICT (bootstrap_key_digest) WHERE bootstrap_key_digest IS NOT NULL
-                   DO UPDATE SET last_seen_at=now()
+                   DO UPDATE SET token_digest=EXCLUDED.token_digest,
+                                 token_rotated_at=now(), last_seen_at=now()
                    WHERE browser_devices.revoked_at IS NULL
                    RETURNING id, revoked_at""",
                 (digest(token), key_digest),
