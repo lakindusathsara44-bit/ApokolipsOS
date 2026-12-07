@@ -225,7 +225,7 @@ def stop_desktop(request: Request,
     require_same_origin(request, marker)
     with db().connection() as conn:
         with conn.transaction():
-            row = get_device(conn, request.cookies.get(COOKIE_NAME))
+            row = get_device(conn, request.cookies.get(COOKIE_NAME), for_update=True)
             if not row:
                 raise HTTPException(401, "Browser identity not found")
             if row["state"] in ("deleting", "reset"):
@@ -250,7 +250,7 @@ def reset_challenge(request: Request,
     challenge = secrets.token_urlsafe(48)
     with db().connection() as conn:
         with conn.transaction():
-            row = get_device(conn, request.cookies.get(COOKIE_NAME))
+            row = get_device(conn, request.cookies.get(COOKIE_NAME), for_update=True)
             if not row:
                 raise HTTPException(401, "Browser identity not found")
             if row["state"] in ("deleting", "reset"):
@@ -272,7 +272,7 @@ def reset_desktop(payload: ResetRequest, request: Request,
         raise HTTPException(400, "Confirmation phrase does not match")
     with db().connection() as conn:
         with conn.transaction():
-            row = get_device(conn, request.cookies.get(COOKIE_NAME))
+            row = get_device(conn, request.cookies.get(COOKIE_NAME), for_update=True)
             if not row:
                 raise HTTPException(401, "Browser identity not found")
             challenge = conn.execute(
