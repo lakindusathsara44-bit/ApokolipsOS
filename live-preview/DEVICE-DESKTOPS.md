@@ -4,13 +4,13 @@
 One persistent desktop per browser profile. No account, email, password, OAuth or cross-device sync. A different browser, private profile, cleared site data or another device receives a different desktop. Websites cannot reliably identify a physical device across browsers; do not use invasive fingerprinting or claim otherwise.
 
 ## Browser identity
-- First visit: create a cryptographically random 256-bit bearer secret.
-- Store only its SHA-256 digest server-side. Never log or persist the raw secret.
-- Set a host-only cookie with Secure, HttpOnly, SameSite=Strict, Path=/ and a bounded lifetime. Never put it in localStorage, URLs or analytics.
-- Rotate the secret after validation and invalidate the previous digest atomically.
-- Do not use IP address, User-Agent, canvas, fonts or browser fingerprinting as identity.
-- A copied cookie is a bearer credential. Protect against XSS, CSRF and log leakage.
-- Clearing cookies/site data or changing browser profile loses the automatic desktop reference. Without account-based recovery, recovery is unavailable; warn users before they save important work.
+- First visit: the browser creates a cryptographically random 256-bit profile key and stores it in IndexedDB for this origin. IndexedDB transactions serialize creation across tabs.
+- Treat the profile key as a bearer recovery credential. It must never enter URLs, localStorage, analytics, logs or the DOM; protect the page against XSS and third-party scripts.
+- Send the key only in the same-origin `X-Apokolips-Bootstrap-Key` header during bootstrap. The server stores only its SHA-256 digest.
+- Derive the host-only Secure, HttpOnly, SameSite=Strict, Path=/ cookie with HMAC-SHA-256 using a server-only secret of at least 256 bits. Preserve this secret across restarts and backups; rotating it requires a planned migration.
+- The cookie is not readable by JavaScript. Never use IP address, User-Agent, canvas, fonts or browser fingerprinting as identity.
+- A copied profile key is a bearer credential. Protect against XSS, CSRF and log leakage.
+- Clearing site data/IndexedDB or changing browser profile loses the automatic desktop reference. Without account-based recovery, recovery is unavailable; warn users before they save important work.
 
 ## Resource model
 Each browser identity maps to exactly one durable desktop record. The record owns a server-generated UUID, one persistent data volume, an ephemeral VM root overlay based on a read-only verified OS image, quotas and lifecycle state.
