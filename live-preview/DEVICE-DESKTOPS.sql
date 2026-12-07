@@ -6,6 +6,7 @@ CREATE TYPE desktop_state AS ENUM ('provisioning','stopped','starting','running'
 CREATE TABLE browser_devices (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   token_digest BYTEA NOT NULL UNIQUE,
+  bootstrap_key_digest BYTEA UNIQUE,
   token_rotated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
