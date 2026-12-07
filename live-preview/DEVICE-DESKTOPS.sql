@@ -6,12 +6,16 @@ CREATE TYPE desktop_state AS ENUM ('provisioning','stopped','starting','running'
 CREATE TABLE browser_devices (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   token_digest BYTEA NOT NULL UNIQUE,
-  bootstrap_key_digest BYTEA UNIQUE,
+  bootstrap_key_digest BYTEA,
   token_rotated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   revoked_at TIMESTAMPTZ
 );
+
+CREATE UNIQUE INDEX browser_devices_bootstrap_key_digest_uidx
+  ON browser_devices (bootstrap_key_digest)
+  WHERE bootstrap_key_digest IS NOT NULL;
 
 CREATE TABLE persistent_desktops (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
