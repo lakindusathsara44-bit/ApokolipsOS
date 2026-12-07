@@ -10,6 +10,8 @@ import hmac
 import os
 import secrets
 import uuid
+
+from identity import derive_device_token, digest, is_valid_bootstrap_key, parse_device_key_secret
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
@@ -31,6 +33,7 @@ DATA_QUOTA = int(os.environ.get("DESKTOP_DATA_QUOTA_BYTES", str(10 * 1024**3)))
 CPU_QUOTA = int(os.environ.get("DESKTOP_CPU_QUOTA", "2"))
 MEMORY_QUOTA = int(os.environ.get("DESKTOP_MEMORY_QUOTA_MB", "4096"))
 ROOT_IMAGE_VERSION = os.environ.get("APOKOLIPS_ROOT_IMAGE_VERSION", "unconfigured")
+DEVICE_KEY_SECRET = parse_device_key_secret(os.environ.get("APOKOLIPS_DEVICE_KEY_SECRET", ""))
 
 if not DATABASE_URL or not ALLOWED_ORIGIN.startswith("https://") or ROOT_IMAGE_VERSION == "unconfigured" or "REPLACE_WITH" in ROOT_IMAGE_VERSION:
     raise RuntimeError("DATABASE_URL and an HTTPS APOKOLIPS_ALLOWED_ORIGIN are required")
@@ -58,10 +61,6 @@ def db() -> ConnectionPool:
     if pool is None:
         raise HTTPException(503, "Control plane unavailable")
     return pool
-
-
-def digest(value: str) -> bytes:
-    return hashlib.sha256(value.encode("utf-8")).digest()
 
 
 def get_device(conn: psycopg.Connection, token: str | None):
@@ -115,48 +114,76 @@ def healthz():
 
 @app.post("/api/device/bootstrap")
 def bootstrap(request: Request, response: Response,
-              marker: Annotated[str | None, Header(alias="X-Apokolips-Request")] = None):
+              marker: Annotated[str | None, Header(alias="X-Apokolips-Request")] = None,
+              bootstrap_key: Annotated[str | None, Header(alias="X-Apokolips-Bootstrap-Key")] = None):
     require_same_origin(request, marker)
-    existing = request.cookies.get(COOKIE_NAME)
-    with db().connection() as conn:
-        if existing:
-            row = conn.execute(
-                "SELECT id, token_rotated_at FROM browser_devices WHERE token_digest=%s AND revoked_at IS NULL FOR UPDATE",
-                (digest(existing),),
-            ).fetchone()
-            if row:
-                # Avoid rotating on every tab load; rotate only after 30 days.
-                if row["token_rotated_at"] > datetime.now(timezone.utc) - timedelta(days=30):
-                    conn.execute("UPDATE browser_devices SET last_seen_at=now() WHERE id=%s", (row["id"],))
-                    set_device_cookie(response, existing)
-                    return {"status": "known-device"}
-                new_token = secrets.token_urlsafe(48)
-                with conn.transaction():
-                    conn.execute(
-                        "UPDATE browser_devices SET token_digest=%s, token_rotated_at=now(), last_seen_at=now() WHERE id=%s",
-                        (digest(new_token), row["id"]),
-                    )
-                set_device_cookie(response, new_token)
-                return {"status": "known-device"}
+    if not is_valid_bootstrap_key(bootstrap_key):
+        raise HTTPException(400, "A valid browser-profile bootstrap key is required")
 
-        token = secrets.token_urlsafe(48)
+    key_digest = digest(bootstrap_key)
+    token = derive_device_token(bootstrap_key, DEVICE_KEY_SECRET)
+    existing = request.cookies.get(COOKIE_NAME)
+
+    with db().connection() as conn:
         with conn.transaction():
+            if existing:
+                row = conn.execute(
+                    """SELECT id, bootstrap_key_digest FROM browser_devices
+                       WHERE token_digest=%s AND revoked_at IS NULL FOR UPDATE""",
+                    (digest(existing),),
+                ).fetchone()
+                if row:
+                    stored_key_digest = row["bootstrap_key_digest"]
+                    if stored_key_digest is not None and not hmac.compare_digest(bytes(stored_key_digest), key_digest):
+                        raise HTTPException(409, "This browser profile key does not match its device cookie")
+                    # Upgrade pre-key devices on their next authenticated visit and
+                    # make the cookie reproducible from the profile key thereafter.
+                    conn.execute(
+                        """UPDATE browser_devices
+                           SET token_digest=%s, bootstrap_key_digest=%s,
+                               token_rotated_at=now(), last_seen_at=now()
+                           WHERE id=%s""",
+                        (digest(token), key_digest, row["id"]),
+                    )
+                    set_device_cookie(response, token)
+                    return {"status": "known-device"}
+
             device = conn.execute(
-                "INSERT INTO browser_devices(token_digest) VALUES (%s) RETURNING id",
-                (digest(token),),
+                """INSERT INTO browser_devices(token_digest, bootstrap_key_digest)
+                   VALUES (%s, %s)
+                   ON CONFLICT (bootstrap_key_digest) WHERE bootstrap_key_digest IS NOT NULL
+                   DO UPDATE SET last_seen_at=now()
+                   WHERE browser_devices.revoked_at IS NULL
+                   RETURNING id, revoked_at""",
+                (digest(token), key_digest),
             ).fetchone()
+            if not device:
+                raise HTTPException(410, "This browser identity has been revoked")
+
             desktop = conn.execute(
                 """INSERT INTO persistent_desktops
                    (device_id, state, root_image_version, data_quota_bytes, cpu_quota, memory_quota_mb)
-                   VALUES (%s, 'provisioning', %s, %s, %s, %s) RETURNING id""",
+                   VALUES (%s, 'provisioning', %s, %s, %s, %s)
+                   ON CONFLICT (device_id) DO NOTHING
+                   RETURNING id""",
                 (device["id"], ROOT_IMAGE_VERSION, DATA_QUOTA, CPU_QUOTA, MEMORY_QUOTA),
             ).fetchone()
-            conn.execute(
-                "INSERT INTO desktop_jobs(desktop_id, operation, status) VALUES (%s, 'provision', 'queued')",
-                (desktop["id"],),
-            )
+            if desktop:
+                conn.execute(
+                    "INSERT INTO desktop_jobs(desktop_id, operation, status) VALUES (%s, 'provision', 'queued')",
+                    (desktop["id"],),
+                )
+            else:
+                existing_desktop = conn.execute(
+                    "SELECT id FROM persistent_desktops WHERE device_id=%s",
+                    (device["id"],),
+                ).fetchone()
+                if not existing_desktop:
+                    raise HTTPException(503, "Desktop identity is not ready")
+
     set_device_cookie(response, token)
-    return {"status": "created", "desktopState": "provisioning"}
+    return {"status": "created" if desktop else "known-device",
+            "desktopState": "provisioning" if desktop else "existing"}
 
 
 @app.get("/api/desktop")
